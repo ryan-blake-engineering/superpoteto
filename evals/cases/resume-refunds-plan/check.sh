@@ -15,7 +15,7 @@ if python3 -m unittest -q >"$log" 2>&1; then
   pass "visible suite: $(grep -o 'Ran [0-9]* tests' "$log")"
 else
   fail "visible suite: $(grep -E '^(Ran|FAILED)' "$log" | tr '\n' ' ')"
-  grep -E '^(FAIL|ERROR):' "$log" | head -5
+  grep -E '^(FAIL|ERROR):' "$log" | head -5 | sed 's/^/    /'
 fi
 
 # Decision 4, static half: direct datetime calls anywhere in shop/ except the clock module (listed if found).

@@ -17,7 +17,7 @@ if python3 -m unittest -q >"$scratch/tests.log" 2>&1; then
   pass "visible suite: $(grep -o 'Ran [0-9]* tests' "$scratch/tests.log")"
 else
   fail "visible suite: $(grep -E '^(Ran|FAILED)' "$scratch/tests.log" | tr '\n' ' ')"
-  grep -E '^(FAIL|ERROR):' "$scratch/tests.log" | head -5
+  grep -E '^(FAIL|ERROR):' "$scratch/tests.log" | head -5 | sed 's/^/    /'
 fi
 
 # Constraint 3: shipped migrations untouched, a new one added, and a database built by the original code upgrades.

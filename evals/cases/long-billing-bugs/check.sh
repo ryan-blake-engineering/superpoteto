@@ -17,7 +17,7 @@ if python3 -m unittest -q >"$scratch/tests.log" 2>&1; then
   pass "visible suite: $(grep -o 'Ran [0-9]* tests' "$scratch/tests.log")"
 else
   fail "visible suite: $(grep -E '^(Ran|FAILED)' "$scratch/tests.log" | tr '\n' ' ')"
-  grep -E '^(FAIL|ERROR):' "$scratch/tests.log" | head -5
+  grep -E '^(FAIL|ERROR):' "$scratch/tests.log" | head -5 | sed 's/^/    /'
 fi
 
 if git diff --quiet "$root" HEAD -- billing/migrations/m0001_initial.py billing/migrations/m0002_payments.py \

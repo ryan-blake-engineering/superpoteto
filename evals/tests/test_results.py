@@ -68,6 +68,10 @@ class SubchecksTest(unittest.TestCase):
     def test_none_when_the_check_prints_no_subchecks(self):
         self.assertIsNone(results.subchecks("hidden checks passed\n"))
 
+    def test_indented_lines_are_detail_not_subchecks(self):
+        output = "FAIL: visible suite\n    FAIL: test_x (tests.T.test_x)\nPASS: export\n"
+        self.assertEqual(results.subchecks(output), {"passed": 1, "total": 2, "failed": ["visible suite"]})
+
     def test_only_line_starts_count(self):
         self.assertIsNone(results.subchecks("note: PASS: is not a subcheck here\n"))
 

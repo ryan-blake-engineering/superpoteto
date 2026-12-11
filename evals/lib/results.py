@@ -21,8 +21,11 @@ def copy_workspace(src, dest):
 
 
 def subchecks(output):
-    """Count the `PASS:` and `FAIL:` lines a check.sh printed, or None if it printed neither."""
-    lines = [line.strip() for line in output.splitlines()]
+    """Count the `PASS:` and `FAIL:` lines a check.sh printed, or None if it printed neither.
+
+    Only lines that start with the prefix count; indented lines are detail, such as echoed test failures.
+    """
+    lines = [line.rstrip() for line in output.splitlines()]
     passed = [line for line in lines if line.startswith(PASS_PREFIX)]
     failed = [line[len(FAIL_PREFIX):].strip() for line in lines if line.startswith(FAIL_PREFIX)]
     if not passed and not failed:
