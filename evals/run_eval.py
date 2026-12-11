@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Run the eval cases against one arm (superpoteto or upstream pstack) and record every run.
+
+Usage:
+  python3 evals/run_eval.py --arm superpoteto --runs 1 --max-cost-usd 10
+  python3 evals/run_eval.py --arm pstack --tag short --runs 3 --max-cost-usd 30
+
+Writes evals/results/<timestamp>-<arm>/results.json and prints a per-case summary.
+See evals/README.md.
+"""
+import argparse
+import datetime
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "lib"))
+
+import metrics  # noqa: E402
+import results  # noqa: E402
+import staging  # noqa: E402
+
+REPO = HERE.parent
+CASES = HERE / "cases"
+ARMS = ("superpoteto", "pstack")
+DEFAULT_MODEL = "claude-opus-5-5"
+GRANTED_TOOLS = ("Bash", "Write", "Edit")
+CHECK_TIMEOUT_SECONDS = 300
+CHECK_TAIL_LINES = 40
+
+
+def parse_args(argv):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--arm", choices=ARMS)
+    parser.add_argument("--rescore", type=pathlib.Path, metavar="RESULTS_DIR",
+                        help="recompute metrics and rerun checks for a finished run, without new agent runs")
+    parser.add_argument("--case", default="*", help="case name glob (default: all)")
+    parser.add_argument("--tag", help="only cases with this tag, e.g. short, long or resume")
+    parser.add_argument("--runs", type=int, help="runs per case (default: each case's own setting)")
+    parser.add_argument("--model", default=DEFAULT_MODEL)
+    parser.add_argument("--max-cost-usd", type=float, help="hard ceiling for this invocation (required to run)")
+    parser.add_argument("--concurrency", type=int, default=1)
+    parser.add_argument("--upstream", type=pathlib.Path, help="cursor/plugins clone (default: ../upstream/cursor-plugins beside the main checkout)")
+    args = parser.parse_args(argv)
+    if not args.rescore and (not args.arm or args.max_cost_usd is None):
+        parser.error("--arm and --max-cost-usd are required unless --rescore is given")
+    return args
+
+
+def git(*args, cwd=REPO):
+    return subprocess.run(["git", "-C", str(cwd), *args], check=True, capture_output=True, text=True).stdout.strip()
+
+
+def default_upstream():
+    common = pathlib.Path(git("rev-parse", "--path-format=absolute", "--git-common-dir"))
+    return common.parent.parent / "upstream" / "cursor-plugins"
+
+
+def plugin_tree(arm, workdir, upstream):
+    """The arm's packaged Claude Code plugin folder."""
+    if arm == "superpoteto":
+        subprocess.run(["node", "scripts/generate-harness.mjs", "--check"], cwd=REPO, check=True)
+        return REPO / "harness" / "claude-code"
+    sha = (REPO / "UPSTREAM").read_text().strip()
+    archive = workdir / "upstream.tar"
+    with open(archive, "wb") as fh:
+        subprocess.run(["git", "-C", str(upstream), "archive", sha, "harness/pstack/claude-code"], stdout=fh, check=True)
+    with tarfile.open(archive) as tar:
+        tar.extractall(workdir / "upstream", filter="data")
+    return workdir / "upstream" / "harness" / "pstack" / "claude-code"
+
+
+def sandbox_env(stage):
+    """Environment for `claude plugin eval`, with a working git first on the sandbox's PATH."""
+    git = staging.standalone_git()
+    if git is None:
+        print("warning: no Homebrew git found; agents will not be able to commit (brew install git)", file=sys.stderr)
+        return None
+    bin_dir = staging.add_git_shim(stage, git)
+    return {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}"}
+
+
+def run_plugin_eval(stage, args, raw):
+    cmd = ["claude", "plugin", "eval", ".", "--case", args.case, "--ablation", "none",
+           "--allow-tools", *GRANTED_TOOLS, "--scaffold", "--keep-temp", "--trust-plugin", "--no-publish",
+           "--threshold", "0", "--model", args.model, "--max-cost-usd", str(args.max_cost_usd),
+           "--concurrency", str(args.concurrency), "--output-dir", str(raw)]
+    if args.runs:
+        cmd += ["--runs", str(args.runs)]
+    if args.tag:
+        cmd += ["--tag", args.tag]
+    with open(raw / "stdout.txt", "w") as out, open(raw / "stderr.txt", "w") as err:
+        return subprocess.run(cmd, cwd=stage, stdout=out, stderr=err, env=sandbox_env(stage)).returncode
+
+
+def run_check(case, workspace):
+    """Run the case's hidden check.sh in a copy of the workspace.
+
+    Returns (passed, output tail, sub-check counts or None).
+    """
+    try:
+        done = subprocess.run(["sh", str(CASES / case / "check.sh")], cwd=workspace, capture_output=True,
+                              text=True, timeout=CHECK_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired:
+        return False, "check.sh timed out", None
+    output = done.stdout + done.stderr
+    tail = "\n".join(output.strip().splitlines()[-CHECK_TAIL_LINES:])
+    return done.returncode == 0, tail, results.subchecks(output)
+
+
+def collect_run(case, index, run, out):
+    row = {"case": case, "run": index, "grader_score": run.get("score"), "error": run.get("error"),
+           "duration_seconds": run.get("durationSeconds"), "check_passed": False, "check_output": None, "subchecks": None}
+    trace = run.get("tracePath")
+    if not trace:
+        return row
+    row.update(metrics.summarize(metrics.parse_trace(open(trace))))
+    kept = staging.kept_root(trace)
+    for folder in (kept, kept / "sealed"):
+        os.chmod(folder, 0o700)
+    copy = results.copy_workspace(staging.workspace_dir(trace), out / "workspaces" / case / f"run-{index}")
+    row["check_passed"], row["check_output"], row["subchecks"] = run_check(case, copy)
+    row["workspace"] = str(copy)
+    return row
+
+
+def rescore(out):
+    """Recompute every row of a finished run from its kept traces and saved workspaces."""
+    record = json.loads((out / "results.json").read_text())
+    data = json.loads((out / "raw" / "aggregate-result.json").read_text())
+    traces = {(pathlib.Path(c["dir"]).name, i): run.get("tracePath")
+              for c in data["cases"] for i, run in enumerate(c["arms"]["with"])}
+    rows = []
+    for row in record["runs"]:
+        trace = traces.get((row["case"], row["run"]))
+        if trace and pathlib.Path(trace).exists():
+            row = {**row, **metrics.summarize(metrics.parse_trace(open(trace)))}
+        if row.get("workspace") and pathlib.Path(row["workspace"]).exists():
+            passed, tail, subs = run_check(row["case"], pathlib.Path(row["workspace"]))
+            row = {**row, "check_passed": passed, "check_output": tail, "subchecks": subs}
+        rows.append(row)
+    rescored = {**record, "runs": rows, "summary": results.aggregate(rows),
+                "rescored_with_commit": git("rev-parse", "HEAD")}
+    (out / "results.json").write_text(json.dumps(rescored, indent=1) + "\n")
+    print_summary(rescored["summary"])
+    print(f"\nrescored: {out / 'results.json'}")
+
+
+def print_summary(summary):
+    print(f"{'case':28} {'runs':>4} {'pass':>4} {'err':>3} {'peak ctx':>9} {'cost $':>7} {'turns':>5}")
+    for case, s in sorted(summary.items()):
+        peak = f"{s['median_peak_context']:,.0f}" if s["median_peak_context"] is not None else "-"
+        cost = f"{s['median_cost_usd']:.2f}" if s["median_cost_usd"] is not None else "-"
+        turns = f"{s['median_turns']:.0f}" if s["median_turns"] is not None else "-"
+        print(f"{case:28} {s['runs']:>4} {s['passed']:>4} {s['errors']:>3} {peak:>9} {cost:>7} {turns:>5}")
+
+
+def main(argv):
+    args = parse_args(argv)
+    if args.rescore:
+        return rescore(args.rescore.resolve())
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    out = HERE / "results" / f"{stamp}-{args.arm}"
+    raw = out / "raw"
+    raw.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(prefix="superpoteto-eval-") as tmp:
+        tmp = pathlib.Path(tmp)
+        tree = plugin_tree(args.arm, tmp, args.upstream or default_upstream())
+        # The stage folder is named after the arm so the plugin always loads under that name.
+        stage = staging.stage_arm(tree, CASES, tmp / "stage" / args.arm, plugin_name=args.arm)
+        code = run_plugin_eval(stage, args, raw)
+    aggregate_path = raw / "aggregate-result.json"
+    if not aggregate_path.exists():
+        sys.exit(f"claude plugin eval exited {code} without results; see {raw / 'stderr.txt'}")
+    data = json.loads(aggregate_path.read_text())
+    rows = [collect_run(pathlib.Path(c["dir"]).name, i, run, out)
+            for c in data["cases"] for i, run in enumerate(c["arms"]["with"])]
+    record = {
+        "arm": args.arm, "model": args.model, "claude_version": data.get("claudeVersion"),
+        "superpoteto_commit": git("rev-parse", "HEAD"), "upstream_commit": (REPO / "UPSTREAM").read_text().strip(),
+        "started_at": data.get("startedAt"), "eval_exit_code": code, "partial": data.get("partial"),
+        "summary": results.aggregate(rows), "runs": rows,
+    }
+    (out / "results.json").write_text(json.dumps(record, indent=1) + "\n")
+    print_summary(record["summary"])
+    print(f"\nresults: {out / 'results.json'}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

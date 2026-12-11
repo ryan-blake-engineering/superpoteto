@@ -1,0 +1,98 @@
+# Evals
+
+SuperPoteto changes are kept only if they hold up in these evals. Every case runs twice: once against
+SuperPoteto, and once against upstream pstack pinned at the commit in `UPSTREAM`. The two runs use the same prompt,
+model and tools. A change ships only if it uses less context and passes at least as often.
+
+## Run
+
+```sh
+python3 evals/run_eval.py --arm superpoteto --runs 1 --max-cost-usd 15
+python3 evals/run_eval.py --arm pstack      --runs 1 --max-cost-usd 15
+python3 evals/run_eval.py --arm pstack --case 'bugfix-*' --runs 3 --max-cost-usd 30
+```
+
+Requirements:
+
+- Claude Code with `claude plugin eval`.
+- Python 3.12 or newer.
+- Node, which regenerates the SuperPoteto plugin.
+- The upstream clone at `../upstream/cursor-plugins`, next to the main checkout. To use a clone somewhere else,
+  pass `--upstream`.
+
+- A standalone git: `brew install git`. On macOS, `/usr/bin/git` needs the Command Line Tools, which the
+  eval sandbox blocks. The runner puts a small `git` wrapper first on the sandbox's PATH. It goes in the
+  staged plugin folder, because the sandbox can read that folder.
+
+Evals that grant Bash refuse to run if `~/.aws` contains symlinks.
+
+Each run writes `evals/results/<time>-<arm>/`:
+
+- `results.json`: one row per run and a per-case summary.
+- `raw/`: output from `claude plugin eval`, including `aggregate-result.json` and its HTML report.
+- `workspaces/<case>/run-<n>/`: a copy of what the agent left behind.
+
+Nothing under `evals/results/` is committed, because it holds paths from your machine.
+
+## Baselines and comparisons
+
+```sh
+python3 evals/baseline.py promote evals/results/<run>/results.json [...] --out evals/baselines/<name>.json
+python3 evals/baseline.py compare evals/baselines/pstack.json evals/baselines/superpoteto.json
+```
+
+`promote` merges the runs of one arm, for example its short and long suites. It keeps the pins (model,
+Claude Code version, both commits) and the metrics, and drops everything that names a path on your machine.
+Commit the files it writes to `evals/baselines/`.
+
+`compare` takes baselines or raw `results.json` files. For each case it prints the pass count, the median
+peak context and cost with their min and max, and arm b's change in peak context against arm a. Judge a
+change by the medians across cases and by whether the ranges overlap, not by one case.
+
+## What is measured
+
+The metrics are read from each run's stream-json trace (`lib/metrics.py`). Only the main thread counts;
+subagent calls are excluded.
+
+- `peak_context`: the largest prompt the model saw, counting input, cache writes and cache reads. This is the
+  number SuperPoteto exists to lower.
+- `final_context`: the size of the prompt on the last call.
+- `main_thread_calls`: the number of model calls on the main thread.
+- `compactions`: how many times the conversation was compacted.
+- `context_before_first_edit`: the size of the prompt when the agent first edits a file with Edit, Write or
+  NotebookEdit. For resume tasks, this shows what it cost to get back up to speed. Edits made through Bash are
+  not counted.
+- `tool_output_chars`: the characters of tool output, by tool. This shows where the context came from.
+- `total_cost_usd`, `num_turns`, `billed_tokens`: cost, turns and tokens as Claude Code reported them.
+- `check_passed`: whether the case's hidden `check.sh` passed.
+- `subchecks`: counts of the `PASS:` and `FAIL:` lines that `check.sh` printed, with the names of the
+  sub-checks that failed. Long and resume cases print one line per part and per decision, so partial work
+  and forgotten decisions show up here.
+
+## Pass or fail
+
+Each case's graders only catch obvious failures. Whether a run passed is decided by `cases/<case>/check.sh`:
+
+- The runner runs it after the eval, on a copy of the run's workspace.
+- The agent never sees it.
+- It exits 0 only if the task was really done. For a bug fix, the hidden assertions must pass. For a rename, the
+  old name must be gone everywhere and the behaviour unchanged. For a read-only investigation, nothing may change.
+
+## Adding a case
+
+Create `cases/<name>/` with these files:
+
+- `prompt.md`: frontmatter plus the task. Start the task with `/superpoteto:poteto-mode`. The runner rewrites
+  the prefix for each arm.
+- `case.yaml`: `schema_version: "1.1"` and `context.scaffold_script: scaffold.sh`.
+- `scaffold.sh`: builds the starting repo in the current folder. Commit it with a fixture identity.
+- `check.sh`: the hidden check. Make both scripts executable.
+- `graders/*.md`: at least one cheap grader.
+
+Before adding a case, confirm that `check.sh` fails on the untouched scaffold and passes once the task is done.
+
+## Tests
+
+```sh
+python3 -I -m unittest discover -s evals/tests -p 'test_*.py'
+```
