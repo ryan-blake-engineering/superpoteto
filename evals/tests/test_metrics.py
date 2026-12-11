@@ -148,5 +148,24 @@ class ContextBeforeFirstEditTest(unittest.TestCase):
         self.assertIn("context_before_first_edit", metrics.summarize([]))
 
 
+class AbandonedSubagentsTest(unittest.TestCase):
+    def result(self, killed):
+        return {"type": "result", "subagent_stats": {"spawned": 2, "killed": killed}}
+
+    def test_counts_subagents_the_system_killed_when_the_session_ended(self):
+        rows = [self.result({"parent": 0, "user": 0, "system": 1})]
+        self.assertEqual(metrics.abandoned_subagents(rows), 1)
+
+    def test_zero_when_none_were_killed(self):
+        self.assertEqual(metrics.abandoned_subagents([self.result({"parent": 1, "user": 0, "system": 0})]), 0)
+
+    def test_zero_without_subagent_stats(self):
+        self.assertEqual(metrics.abandoned_subagents([{"type": "result"}]), 0)
+        self.assertEqual(metrics.abandoned_subagents([]), 0)
+
+    def test_summarize_includes_it(self):
+        self.assertIn("abandoned_subagents", metrics.summarize([]))
+
+
 if __name__ == "__main__":
     unittest.main()

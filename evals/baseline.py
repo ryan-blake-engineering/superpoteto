@@ -50,7 +50,8 @@ def _fmt_spread(s, fmt):
 def _fmt_arm(arm):
     if not arm:
         return f"{'(not run)':>34}"
-    pass_rate = f"{arm['passed']}/{arm['runs']}" + (f" {arm['errors']}err" if arm["errors"] else "")
+    pass_rate = (f"{arm['passed']}/{arm['runs']}" + (f" {arm['errors']}err" if arm["errors"] else "")
+                 + (f" {arm['abandoned']}ab" if arm.get("abandoned") else ""))
     peak = _fmt_spread(arm["peak_context"], lambda v: f"{v / 1000:.0f}k")
     cost = _fmt_spread(arm["total_cost_usd"], lambda v: f"{v:.2f}")
     return f"{pass_rate:>7} {peak:>14} {cost:>16}"
@@ -65,6 +66,7 @@ def compare(path_a, path_b):
     for row in rows:
         change = f"{row['peak_change_pct']:+.0f}%" if row["peak_change_pct"] is not None else "-"
         print(f"{row['case']:28} | {_fmt_arm(row['a'])} | {_fmt_arm(row['b'])} | {change:>8}")
+    print("\n'ab' = runs that ended while a background subagent was still working (its work was lost).")
     changes = [r["peak_change_pct"] for r in rows if r["peak_change_pct"] is not None]
     total = baseline.spread(changes)
     if total:

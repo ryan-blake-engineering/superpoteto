@@ -36,15 +36,20 @@ CHECK_TAIL_LINES = 40
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--arm", choices=ARMS, required=True)
+    parser.add_argument("--arm", choices=ARMS)
+    parser.add_argument("--rescore", type=pathlib.Path, metavar="RESULTS_DIR",
+                        help="recompute metrics and rerun checks for a finished run, without new agent runs")
     parser.add_argument("--case", default="*", help="case name glob (default: all)")
     parser.add_argument("--tag", help="only cases with this tag, e.g. short, long or resume")
     parser.add_argument("--runs", type=int, help="runs per case (default: each case's own setting)")
     parser.add_argument("--model", default=DEFAULT_MODEL)
-    parser.add_argument("--max-cost-usd", type=float, required=True, help="hard ceiling for this invocation")
+    parser.add_argument("--max-cost-usd", type=float, help="hard ceiling for this invocation (required to run)")
     parser.add_argument("--concurrency", type=int, default=1)
     parser.add_argument("--upstream", type=pathlib.Path, help="cursor/plugins clone (default: ../upstream/cursor-plugins beside the main checkout)")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if not args.rescore and (not args.arm or args.max_cost_usd is None):
+        parser.error("--arm and --max-cost-usd are required unless --rescore is given")
+    return args
 
 
 def git(*args, cwd=REPO):
@@ -124,6 +129,28 @@ def collect_run(case, index, run, out):
     return row
 
 
+def rescore(out):
+    """Recompute every row of a finished run from its kept traces and saved workspaces."""
+    record = json.loads((out / "results.json").read_text())
+    data = json.loads((out / "raw" / "aggregate-result.json").read_text())
+    traces = {(pathlib.Path(c["dir"]).name, i): run.get("tracePath")
+              for c in data["cases"] for i, run in enumerate(c["arms"]["with"])}
+    rows = []
+    for row in record["runs"]:
+        trace = traces.get((row["case"], row["run"]))
+        if trace and pathlib.Path(trace).exists():
+            row = {**row, **metrics.summarize(metrics.parse_trace(open(trace)))}
+        if row.get("workspace") and pathlib.Path(row["workspace"]).exists():
+            passed, tail, subs = run_check(row["case"], pathlib.Path(row["workspace"]))
+            row = {**row, "check_passed": passed, "check_output": tail, "subchecks": subs}
+        rows.append(row)
+    rescored = {**record, "runs": rows, "summary": results.aggregate(rows),
+                "rescored_with_commit": git("rev-parse", "HEAD")}
+    (out / "results.json").write_text(json.dumps(rescored, indent=1) + "\n")
+    print_summary(rescored["summary"])
+    print(f"\nrescored: {out / 'results.json'}")
+
+
 def print_summary(summary):
     print(f"{'case':28} {'runs':>4} {'pass':>4} {'err':>3} {'peak ctx':>9} {'cost $':>7} {'turns':>5}")
     for case, s in sorted(summary.items()):
@@ -135,6 +162,8 @@ def print_summary(summary):
 
 def main(argv):
     args = parse_args(argv)
+    if args.rescore:
+        return rescore(args.rescore.resolve())
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     out = HERE / "results" / f"{stamp}-{args.arm}"
     raw = out / "raw"

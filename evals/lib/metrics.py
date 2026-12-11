@@ -106,6 +106,20 @@ def context_before_first_edit(rows):
     return None
 
 
+def _final_result(rows):
+    return next((r for r in reversed(rows) if r.get("type") == "result"), {})
+
+
+def abandoned_subagents(rows):
+    """Subagents killed because the session ended while they still ran.
+
+    In a non-interactive run, a main agent that delegates to a background subagent and then
+    ends its turn ends the session, and the unfinished work is lost.
+    """
+    killed = (_final_result(rows).get("subagent_stats") or {}).get("killed") or {}
+    return killed.get("system", 0) or 0
+
+
 def _billed(usage):
     if not usage:
         return None
@@ -119,13 +133,14 @@ def _billed(usage):
 
 def summarize(rows):
     """All figures for one run, as a plain dict."""
-    result = next((r for r in reversed(rows) if r.get("type") == "result"), {})
+    result = _final_result(rows)
     return {
         "peak_context": peak_context(rows),
         "final_context": final_context(rows),
         "main_thread_calls": main_thread_calls(rows),
         "compactions": compactions(rows),
         "context_before_first_edit": context_before_first_edit(rows),
+        "abandoned_subagents": abandoned_subagents(rows),
         "tool_output_chars": tool_output_chars(rows),
         "num_turns": result.get("num_turns"),
         "total_cost_usd": result.get("total_cost_usd"),

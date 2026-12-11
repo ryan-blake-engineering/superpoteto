@@ -8,7 +8,7 @@ import statistics
 
 PUBLIC_RUN_FIELDS = (
     "case", "run", "check_passed", "subchecks", "grader_score", "error", "duration_seconds",
-    "peak_context", "final_context", "main_thread_calls", "compactions", "context_before_first_edit",
+    "peak_context", "final_context", "main_thread_calls", "compactions", "context_before_first_edit", "abandoned_subagents",
     "tool_output_chars", "num_turns", "total_cost_usd", "billed_tokens",
 )
 PUBLIC_RECORD_FIELDS = (
@@ -43,6 +43,7 @@ def _arm_summary(runs):
         "runs": len(runs),
         "passed": sum(1 for r in runs if r.get("check_passed")),
         "errors": len(runs) - len(ok),
+        "abandoned": sum(1 for r in runs if r.get("abandoned_subagents")),
     }
     summary.update({metric: spread(r.get(metric) for r in ok) for metric in COMPARED_METRICS})
     return summary
