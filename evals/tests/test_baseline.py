@@ -59,6 +59,19 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(row["a"]["errors"], 1)
         self.assertEqual(row["a"]["peak_context"]["median"], 100)
 
+    def test_overhead_change_against_a_no_plugin_floor(self):
+        a = [run("x", 30, 0.3)]
+        b = [run("x", 25, 0.3)]
+        floor = [run("x", 20, 0.2), run("x", 22, 0.2), run("x", 18, 0.2)]
+        row = baseline.compare(a, b, floor)[0]
+        self.assertEqual(row["floor_peak"], 20)
+        self.assertAlmostEqual(row["overhead_change_pct"], -50.0)
+
+    def test_no_overhead_change_without_a_floor_or_when_a_is_at_the_floor(self):
+        self.assertIsNone(baseline.compare([run("x", 30, 0.3)], [run("x", 25, 0.3)])[0]["overhead_change_pct"])
+        row = baseline.compare([run("x", 20, 0.3)], [run("x", 25, 0.3)], [run("x", 20, 0.2)])[0]
+        self.assertIsNone(row["overhead_change_pct"])
+
     def test_cases_missing_from_one_arm_still_appear(self):
         rows = baseline.compare([run("x", 1, 0.1)], [run("y", 1, 0.1)])
         self.assertEqual([r["case"] for r in rows], ["x", "y"])
