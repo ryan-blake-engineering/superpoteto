@@ -13,6 +13,9 @@ SOURCE_PLUGIN = "superpoteto"
 SLASH_PREFIX = re.compile(rf"(?m)(^|\s)/{SOURCE_PLUGIN}:")
 KEPT_PREFIX = "e-"
 SHIM_DIR = ".eval-bin"
+# The agent can read the staged plugin folder, so files that would give the task away stay out of it.
+# The runner runs check.sh from the source cases folder.
+HIDDEN_CASE_FILES = ("check.sh", "answer-key.md")
 # On macOS /usr/bin/git needs the Command Line Tools, which the eval sandbox blocks.
 STANDALONE_GIT_CANDIDATES = ("/opt/homebrew/bin/git", "/usr/local/bin/git")
 
@@ -25,13 +28,15 @@ def rewrite_prompt(text, plugin_name):
 def stage_arm(plugin_tree, cases_dir, dest, *, plugin_name):
     """Copy `plugin_tree` to `dest` and the cases to `dest/evals`, rewriting prompts.
 
+    Hidden checks and answer keys are left out, since the agent can read the stage.
+
     Raises FileExistsError if `dest` exists, so a stale stage is never reused.
     """
     dest = pathlib.Path(dest)
     if dest.exists():
         raise FileExistsError(f"stage folder already exists: {dest}")
     shutil.copytree(plugin_tree, dest, symlinks=True)
-    shutil.copytree(cases_dir, dest / "evals", symlinks=True)
+    shutil.copytree(cases_dir, dest / "evals", symlinks=True, ignore=shutil.ignore_patterns(*HIDDEN_CASE_FILES))
     for prompt in (dest / "evals").glob("*/prompt.md"):
         prompt.write_text(rewrite_prompt(prompt.read_text(), plugin_name))
     return dest

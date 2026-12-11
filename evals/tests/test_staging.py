@@ -44,6 +44,15 @@ class StageArmTest(unittest.TestCase):
         self.assertEqual((dest / "evals" / "bugfix-x" / "prompt.md").read_text(), "/pstack:poteto-mode go\n")
         self.assertTrue((dest / "evals" / "bugfix-x" / "graders" / "g.md").is_file())
 
+    def test_leaves_hidden_checks_and_answer_keys_out_of_the_stage(self):
+        case = self.cases / "bugfix-x"
+        (case / "check.sh").write_text("#!/bin/sh\n")
+        (case / "answer-key.md").write_text("decisions\n")
+        dest = staging.stage_arm(self.plugin, self.cases, self.tmp / "stage", plugin_name="pstack")
+        self.assertFalse((dest / "evals" / "bugfix-x" / "check.sh").exists())
+        self.assertFalse((dest / "evals" / "bugfix-x" / "answer-key.md").exists())
+        self.assertTrue((dest / "evals" / "bugfix-x" / "scaffold.sh").exists())
+
     def test_keeps_scaffold_scripts_executable(self):
         dest = staging.stage_arm(self.plugin, self.cases, self.tmp / "stage", plugin_name="pstack")
         self.assertTrue((dest / "evals" / "bugfix-x" / "scaffold.sh").stat().st_mode & 0o111)

@@ -31,6 +31,7 @@ ARMS = ("superpoteto", "pstack")
 DEFAULT_MODEL = "claude-opus-5-5"
 GRANTED_TOOLS = ("Bash", "Write", "Edit")
 CHECK_TIMEOUT_SECONDS = 300
+CHECK_TAIL_LINES = 40
 
 
 def parse_args(argv):
@@ -103,7 +104,7 @@ def run_check(case, workspace):
     except subprocess.TimeoutExpired:
         return False, "check.sh timed out", None
     output = done.stdout + done.stderr
-    tail = "\n".join(output.strip().splitlines()[-15:])
+    tail = "\n".join(output.strip().splitlines()[-CHECK_TAIL_LINES:])
     return done.returncode == 0, tail, results.subchecks(output)
 
 
