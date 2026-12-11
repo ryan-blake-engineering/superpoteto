@@ -69,6 +69,16 @@ def plugin_tree(arm, workdir, upstream):
     return workdir / "upstream" / "harness" / "pstack" / "claude-code"
 
 
+def sandbox_env(stage):
+    """Environment for `claude plugin eval`, with a working git first on the sandbox's PATH."""
+    git = staging.standalone_git()
+    if git is None:
+        print("warning: no Homebrew git found; agents will not be able to commit (brew install git)", file=sys.stderr)
+        return None
+    bin_dir = staging.add_git_shim(stage, git)
+    return {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}"}
+
+
 def run_plugin_eval(stage, args, raw):
     cmd = ["claude", "plugin", "eval", ".", "--case", args.case, "--ablation", "none",
            "--allow-tools", *GRANTED_TOOLS, "--scaffold", "--keep-temp", "--trust-plugin", "--no-publish",
@@ -79,7 +89,7 @@ def run_plugin_eval(stage, args, raw):
     if args.tag:
         cmd += ["--tag", args.tag]
     with open(raw / "stdout.txt", "w") as out, open(raw / "stderr.txt", "w") as err:
-        return subprocess.run(cmd, cwd=stage, stdout=out, stderr=err).returncode
+        return subprocess.run(cmd, cwd=stage, stdout=out, stderr=err, env=sandbox_env(stage)).returncode
 
 
 def run_check(case, workspace):

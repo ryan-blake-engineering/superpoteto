@@ -20,6 +20,10 @@ Requirements:
 - The upstream clone at `../upstream/cursor-plugins`, next to the main checkout. To use a clone somewhere else,
   pass `--upstream`.
 
+- A standalone git: `brew install git`. On macOS, `/usr/bin/git` needs the Command Line Tools, which the
+  eval sandbox blocks. The runner puts a small `git` wrapper first on the sandbox's PATH. It goes in the
+  staged plugin folder, because the sandbox can read that folder.
+
 Evals that grant Bash refuse to run if `~/.aws` contains symlinks.
 
 Each run writes `evals/results/<time>-<arm>/`:

@@ -12,6 +12,9 @@ import shutil
 SOURCE_PLUGIN = "superpoteto"
 SLASH_PREFIX = re.compile(rf"(?m)(^|\s)/{SOURCE_PLUGIN}:")
 KEPT_PREFIX = "e-"
+SHIM_DIR = ".eval-bin"
+# On macOS /usr/bin/git needs the Command Line Tools, which the eval sandbox blocks.
+STANDALONE_GIT_CANDIDATES = ("/opt/homebrew/bin/git", "/usr/local/bin/git")
 
 
 def rewrite_prompt(text, plugin_name):
@@ -46,3 +49,25 @@ def kept_root(trace_path):
 def workspace_dir(trace_path):
     """The run's working folder, where its scaffold and the agent wrote files."""
     return kept_root(trace_path) / "sealed" / "home" / "cwd"
+
+
+def standalone_git(candidates=STANDALONE_GIT_CANDIDATES):
+    """The first git binary in `candidates` that exists, or None."""
+    return next((c for c in candidates if pathlib.Path(c).exists()), None)
+
+
+def add_git_shim(stage, git_path):
+    """Put a `git` wrapper that execs `git_path` in `<stage>/.eval-bin`, and return that folder.
+
+    The eval sandbox lets Bash run Homebrew's git, but not read the Cellar file its symlink
+    points to, so zsh's PATH lookup skips it and lands on /usr/bin/git, which fails. The
+    staged plugin folder is readable inside the sandbox, so a plain script there is found.
+    """
+    if not pathlib.PurePath(git_path).is_absolute():
+        raise ValueError(f"git path must be absolute: {git_path}")
+    bin_dir = pathlib.Path(stage) / SHIM_DIR
+    bin_dir.mkdir()
+    shim = bin_dir / "git"
+    shim.write_text(f'#!/bin/sh\nexec {git_path} "$@"\n')
+    shim.chmod(0o755)
+    return bin_dir

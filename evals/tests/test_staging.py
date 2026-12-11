@@ -1,4 +1,5 @@
 """Tests for evals/lib/staging.py: building one arm's eval folder and finding run workspaces."""
+import os
 import pathlib
 import sys
 import tempfile
@@ -62,6 +63,34 @@ class WorkspaceFromTraceTest(unittest.TestCase):
     def test_rejects_a_trace_outside_a_kept_folder(self):
         with self.assertRaises(ValueError):
             staging.kept_root(pathlib.Path("/tmp/somewhere/trace.jsonl"))
+
+
+class GitShimTest(unittest.TestCase):
+    def setUp(self):
+        self.stage = pathlib.Path(tempfile.mkdtemp()) / "superpoteto"
+        self.stage.mkdir()
+
+    def test_writes_an_executable_wrapper_that_execs_the_given_git(self):
+        bin_dir = staging.add_git_shim(self.stage, "/opt/homebrew/bin/git")
+        shim = bin_dir / "git"
+        self.assertEqual(bin_dir, self.stage / staging.SHIM_DIR)
+        self.assertTrue(os.access(shim, os.X_OK))
+        self.assertIn('exec /opt/homebrew/bin/git "$@"', shim.read_text())
+
+    def test_refuses_a_relative_git_path(self):
+        with self.assertRaises(ValueError):
+            staging.add_git_shim(self.stage, "git")
+
+
+class StandaloneGitTest(unittest.TestCase):
+    def test_first_existing_candidate_wins(self):
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        present = tmp / "git"
+        present.write_text("")
+        self.assertEqual(staging.standalone_git([str(tmp / "missing"), str(present)]), str(present))
+
+    def test_none_when_no_candidate_exists(self):
+        self.assertIsNone(staging.standalone_git(["/nonexistent/git"]))
 
 
 if __name__ == "__main__":
