@@ -27,7 +27,7 @@ import staging  # noqa: E402
 
 REPO = HERE.parent
 CASES = HERE / "cases"
-ARMS = ("superpoteto", "pstack")
+ARMS = ("superpoteto", "pstack", staging.BARE_ARM)
 DEFAULT_MODEL = "claude-opus-5-5"
 GRANTED_TOOLS = ("Bash", "Write", "Edit")
 CHECK_TIMEOUT_SECONDS = 300
@@ -63,6 +63,8 @@ def default_upstream():
 
 def plugin_tree(arm, workdir, upstream):
     """The arm's packaged Claude Code plugin folder."""
+    if arm == staging.BARE_ARM:
+        return staging.bare_plugin(workdir / "bare")
     if arm == "superpoteto":
         subprocess.run(["node", "scripts/generate-harness.mjs", "--check"], cwd=REPO, check=True)
         return REPO / "harness" / "claude-code"
