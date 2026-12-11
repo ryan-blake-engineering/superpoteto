@@ -34,6 +34,21 @@ Each run writes `evals/results/<time>-<arm>/`:
 
 Nothing under `evals/results/` is committed, because it holds paths from your machine.
 
+## Baselines and comparisons
+
+```sh
+python3 evals/baseline.py promote evals/results/<run>/results.json [...] --out evals/baselines/<name>.json
+python3 evals/baseline.py compare evals/baselines/pstack.json evals/baselines/superpoteto.json
+```
+
+`promote` merges the runs of one arm, for example its short and long suites. It keeps the pins (model,
+Claude Code version, both commits) and the metrics, and drops everything that names a path on your machine.
+Commit the files it writes to `evals/baselines/`.
+
+`compare` takes baselines or raw `results.json` files. For each case it prints the pass count, the median
+peak context and cost with their min and max, and arm b's change in peak context against arm a. Judge a
+change by the medians across cases and by whether the ranges overlap, not by one case.
+
 ## What is measured
 
 The metrics are read from each run's stream-json trace (`lib/metrics.py`). Only the main thread counts;
