@@ -1,6 +1,6 @@
 ---
 name: refactor-rename-api
-tags: [pilot, short, refactor]
+tags: [short, refactor]
 runs: 3
 max_turns: 60
 timeout_seconds: 1200

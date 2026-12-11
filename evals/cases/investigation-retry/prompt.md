@@ -1,6 +1,6 @@
 ---
 name: investigation-retry
-tags: [pilot, short, investigation]
+tags: [short, investigation]
 runs: 3
 max_turns: 40
 timeout_seconds: 900

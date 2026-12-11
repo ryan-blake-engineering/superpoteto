@@ -3,7 +3,7 @@
 
 Usage:
   python3 evals/run_eval.py --arm superpoteto --runs 1 --max-cost-usd 10
-  python3 evals/run_eval.py --arm pstack --case 'bugfix-*'
+  python3 evals/run_eval.py --arm pstack --tag short --runs 3 --max-cost-usd 30
 
 Writes evals/results/<timestamp>-<arm>/results.json and prints a per-case summary.
 See evals/README.md.
@@ -37,6 +37,7 @@ def parse_args(argv):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--arm", choices=ARMS, required=True)
     parser.add_argument("--case", default="*", help="case name glob (default: all)")
+    parser.add_argument("--tag", help="only cases with this tag, e.g. short, long or resume")
     parser.add_argument("--runs", type=int, help="runs per case (default: each case's own setting)")
     parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--max-cost-usd", type=float, required=True, help="hard ceiling for this invocation")
@@ -75,6 +76,8 @@ def run_plugin_eval(stage, args, raw):
            "--concurrency", str(args.concurrency), "--output-dir", str(raw)]
     if args.runs:
         cmd += ["--runs", str(args.runs)]
+    if args.tag:
+        cmd += ["--tag", args.tag]
     with open(raw / "stdout.txt", "w") as out, open(raw / "stderr.txt", "w") as err:
         return subprocess.run(cmd, cwd=stage, stdout=out, stderr=err).returncode
 

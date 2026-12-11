@@ -1,6 +1,6 @@
 ---
 name: bugfix-pagination
-tags: [pilot, short, bug-fix]
+tags: [short, bug-fix]
 runs: 3
 max_turns: 60
 timeout_seconds: 1200

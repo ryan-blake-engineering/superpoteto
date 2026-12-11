@@ -1,6 +1,6 @@
 ---
 name: perf-revenue-report
-tags: [pilot, short, performance]
+tags: [short, performance]
 runs: 3
 max_turns: 60
 timeout_seconds: 1200

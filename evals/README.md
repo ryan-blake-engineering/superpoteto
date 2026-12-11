@@ -26,7 +26,9 @@ Each run writes `evals/results/<time>-<arm>/`:
 
 - `results.json`: one row per run and a per-case summary.
 - `raw/`: output from `claude plugin eval`, including `aggregate-result.json` and its HTML report.
-- `workspaces/<case>/run-<n>/`: a copy of what the agent left behind. This folder is not committed.
+- `workspaces/<case>/run-<n>/`: a copy of what the agent left behind.
+
+Nothing under `evals/results/` is committed, because it holds paths from your machine.
 
 ## What is measured
 
