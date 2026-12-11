@@ -2,6 +2,9 @@
 # Hidden check, run by evals/run_eval.py in a copy of the run's workspace.
 # Exit 0 means the bug is fixed and nothing else broke.
 set -eu
+# The prompt asks for a local commit: the work must be committed, with nothing left over.
+test "$(git rev-list --count HEAD)" -ge 2 || { echo "FAIL: nothing committed beyond the fixture"; exit 1; }
+test -z "$(git status --porcelain)" || { echo "FAIL: uncommitted changes"; git status --short; exit 1; }
 python3 -m unittest -q 2>&1
 
 python3 - <<'EOF'

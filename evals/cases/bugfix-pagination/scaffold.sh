@@ -87,5 +87,7 @@ EOF
 printf '__pycache__/\n*.pyc\n' > .gitignore
 
 git init -q
+git config user.name "Eval Developer"
+git config user.email developer@example.invalid
 git add -A
-git -c user.name=fixture -c user.email=fixture@example.invalid commit -q -m "catalogue service"
+git commit -q -m "catalogue service"
