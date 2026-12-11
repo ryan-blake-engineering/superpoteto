@@ -1,0 +1,3 @@
+# Run output: keep results.json and raw/, but not the copied workspaces (each holds its own .git).
+results/*/workspaces/
+__pycache__/
