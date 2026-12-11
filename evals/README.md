@@ -38,9 +38,15 @@ subagent calls are excluded.
 - `final_context`: the size of the prompt on the last call.
 - `main_thread_calls`: the number of model calls on the main thread.
 - `compactions`: how many times the conversation was compacted.
+- `context_before_first_edit`: the size of the prompt when the agent first edits a file with Edit, Write or
+  NotebookEdit. For resume tasks, this shows what it cost to get back up to speed. Edits made through Bash are
+  not counted.
 - `tool_output_chars`: the characters of tool output, by tool. This shows where the context came from.
 - `total_cost_usd`, `num_turns`, `billed_tokens`: cost, turns and tokens as Claude Code reported them.
 - `check_passed`: whether the case's hidden `check.sh` passed.
+- `subchecks`: counts of the `PASS:` and `FAIL:` lines that `check.sh` printed, with the names of the
+  sub-checks that failed. Long and resume cases print one line per part and per decision, so partial work
+  and forgotten decisions show up here.
 
 ## Pass or fail
 

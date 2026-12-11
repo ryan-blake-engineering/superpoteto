@@ -60,5 +60,17 @@ class AggregateTest(unittest.TestCase):
         self.assertIsNone(summary["a"]["median_peak_context"])
 
 
+class SubchecksTest(unittest.TestCase):
+    def test_counts_pass_and_fail_lines(self):
+        output = "Ran 12 tests\nPASS: decision 1: 422\nFAIL: decision 2: cents\n  detail\nPASS: export\n"
+        self.assertEqual(results.subchecks(output), {"passed": 2, "total": 3, "failed": ["decision 2: cents"]})
+
+    def test_none_when_the_check_prints_no_subchecks(self):
+        self.assertIsNone(results.subchecks("hidden checks passed\n"))
+
+    def test_only_line_starts_count(self):
+        self.assertIsNone(results.subchecks("note: PASS: is not a subcheck here\n"))
+
+
 if __name__ == "__main__":
     unittest.main()

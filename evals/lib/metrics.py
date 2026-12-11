@@ -8,6 +8,7 @@ import json
 from collections import defaultdict
 
 CONTEXT_FIELDS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
+EDIT_TOOLS = frozenset({"Edit", "Write", "NotebookEdit"})
 
 
 def parse_trace(lines):
@@ -91,6 +92,20 @@ def tool_output_chars(rows):
     return dict(totals)
 
 
+def context_before_first_edit(rows):
+    """Context of the first main-thread call that edits a file, or None if none did.
+
+    For resume tasks, this is what it cost to get back up to speed. Edits made through
+    Bash (sed, heredocs) are not seen.
+    """
+    for row in _main_assistant_rows(rows):
+        message = row.get("message") or {}
+        blocks = message.get("content") or []
+        if any(isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") in EDIT_TOOLS for b in blocks):
+            return _context(message.get("usage") or {})
+    return None
+
+
 def _billed(usage):
     if not usage:
         return None
@@ -110,6 +125,7 @@ def summarize(rows):
         "final_context": final_context(rows),
         "main_thread_calls": main_thread_calls(rows),
         "compactions": compactions(rows),
+        "context_before_first_edit": context_before_first_edit(rows),
         "tool_output_chars": tool_output_chars(rows),
         "num_turns": result.get("num_turns"),
         "total_cost_usd": result.get("total_cost_usd"),

@@ -120,5 +120,33 @@ class SummarizeTest(unittest.TestCase):
         self.assertIsNone(summary["billed_tokens"])
 
 
+class ContextBeforeFirstEditTest(unittest.TestCase):
+    def test_context_of_the_first_main_thread_call_that_edits(self):
+        rows = [
+            assistant("m1", 9_000, blocks=[tool_use("t1", "Read")]),
+            assistant("m2", 12_000, blocks=[tool_use("t2", "Edit")]),
+            assistant("m3", 15_000, blocks=[tool_use("t3", "Write")]),
+        ]
+        self.assertEqual(metrics.context_before_first_edit(rows), 12_000)
+
+    def test_write_and_notebook_edits_count(self):
+        rows = [assistant("m1", 9_000, blocks=[tool_use("t1", "NotebookEdit")])]
+        self.assertEqual(metrics.context_before_first_edit(rows), 9_000)
+
+    def test_subagent_edits_are_ignored(self):
+        rows = [
+            assistant("s1", 3_000, parent="task", blocks=[tool_use("t1", "Edit")]),
+            assistant("m1", 20_000, blocks=[tool_use("t2", "Write")]),
+        ]
+        self.assertEqual(metrics.context_before_first_edit(rows), 20_000)
+
+    def test_none_when_nothing_was_edited(self):
+        rows = [assistant("m1", 9_000, blocks=[tool_use("t1", "Bash")])]
+        self.assertIsNone(metrics.context_before_first_edit(rows))
+
+    def test_summarize_includes_it(self):
+        self.assertIn("context_before_first_edit", metrics.summarize([]))
+
+
 if __name__ == "__main__":
     unittest.main()

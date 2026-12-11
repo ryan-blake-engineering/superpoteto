@@ -5,6 +5,8 @@ import statistics
 from collections import defaultdict
 
 HARNESS_DIR = ".claude"
+PASS_PREFIX = "PASS:"
+FAIL_PREFIX = "FAIL:"
 
 
 def copy_workspace(src, dest):
@@ -16,6 +18,16 @@ def copy_workspace(src, dest):
 
     shutil.copytree(src, dest, symlinks=True, ignore=ignore_root_harness)
     return pathlib.Path(dest)
+
+
+def subchecks(output):
+    """Count the `PASS:` and `FAIL:` lines a check.sh printed, or None if it printed neither."""
+    lines = [line.strip() for line in output.splitlines()]
+    passed = [line for line in lines if line.startswith(PASS_PREFIX)]
+    failed = [line[len(FAIL_PREFIX):].strip() for line in lines if line.startswith(FAIL_PREFIX)]
+    if not passed and not failed:
+        return None
+    return {"passed": len(passed), "total": len(passed) + len(failed), "failed": failed}
 
 
 def _median(values):

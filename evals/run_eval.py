@@ -80,19 +80,23 @@ def run_plugin_eval(stage, args, raw):
 
 
 def run_check(case, workspace):
-    """Run the case's hidden check.sh in a copy of the workspace. Returns (passed, output tail)."""
+    """Run the case's hidden check.sh in a copy of the workspace.
+
+    Returns (passed, output tail, sub-check counts or None).
+    """
     try:
         done = subprocess.run(["sh", str(CASES / case / "check.sh")], cwd=workspace, capture_output=True,
                               text=True, timeout=CHECK_TIMEOUT_SECONDS)
     except subprocess.TimeoutExpired:
-        return False, "check.sh timed out"
-    tail = "\n".join((done.stdout + done.stderr).strip().splitlines()[-15:])
-    return done.returncode == 0, tail
+        return False, "check.sh timed out", None
+    output = done.stdout + done.stderr
+    tail = "\n".join(output.strip().splitlines()[-15:])
+    return done.returncode == 0, tail, results.subchecks(output)
 
 
 def collect_run(case, index, run, out):
     row = {"case": case, "run": index, "grader_score": run.get("score"), "error": run.get("error"),
-           "duration_seconds": run.get("durationSeconds"), "check_passed": False, "check_output": None}
+           "duration_seconds": run.get("durationSeconds"), "check_passed": False, "check_output": None, "subchecks": None}
     trace = run.get("tracePath")
     if not trace:
         return row
@@ -101,7 +105,7 @@ def collect_run(case, index, run, out):
     for folder in (kept, kept / "sealed"):
         os.chmod(folder, 0o700)
     copy = results.copy_workspace(staging.workspace_dir(trace), out / "workspaces" / case / f"run-{index}")
-    row["check_passed"], row["check_output"] = run_check(case, copy)
+    row["check_passed"], row["check_output"], row["subchecks"] = run_check(case, copy)
     row["workspace"] = str(copy)
     return row
 
