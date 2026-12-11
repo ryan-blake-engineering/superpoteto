@@ -28,6 +28,16 @@ The remaining triggers live only here:
 - Bot review comments → judge each on its merits.
 - Long or unattended work → **show-me-your-work**.
 
+## Context budget
+
+The main chat keeps the goal, the plan, decisions, and short summaries. Raw material stays out of it.
+
+- **Locate, then read the lines.** Find code with `rg -n`, then read only the range you need, with `Read` `offset` and `limit` or `sed -n 'a,bp'`. Never dump files in bulk: no `cat` of several files, a glob, or a folder, and no `for f in ...; do cat` loops.
+- **Delegate understanding.** A question that spans more than about three files or 300 lines goes to a `readonly: true` subagent on the `swarm workers` model. Ask for at most 40 lines back: the answer, `file:line` pointers, and the facts an edit needs. Then read only the lines it points to.
+- **Long output goes to a file.** Run `cmd > /tmp/<name>.log 2>&1; echo "exit $?"; tail -n 30 /tmp/<name>.log`, then `rg -n` the log for what you need. A test run shows its summary and failing lines only.
+- **Diffs by stat first.** `git diff --stat`, then only the hunks you need.
+- **Wait for your subagents.** Never end your turn while a subagent you started is still running. With no human to resume the chat, as in `-p` and CI runs, its work is lost.
+
 ## Principles
 
 Read the leaf skill in full for any principle you apply. Each entry names when it applies. Each leaf is the **principle-<title>** skill, with the title in kebab case, hyphens kept and other punctuation dropped, unless the entry gives its name.
@@ -85,15 +95,15 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Use `subagent_type: "poteto-agent"` for any subagent you spawn directly inside a playbook step.** The chat that receives `/poteto-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own `subagent_type`. Respect it.
 
-**Defaults for every `Task` call.** `run_in_background: true`, agent mode (readonly strips MCP), file pointers not inlined context, and an explicit model per role, Project workers included. `/setup-pstack` writes `~/.cursor/rules/pstack-models.mdc`, whose per-role lines override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model` and spawn `generalPurpose`, because `poteto-agent` defaults to Opus 5.5. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`. If the rule has no `# defaults: 3` line, an older setup wrote it. Keep honoring its lines, and tell the user once per session to rerun `/setup-pstack`.
+**Defaults for every `Task` call.** `run_in_background: false`, with parallel subagents started in one message, agent mode (readonly strips MCP), file pointers not inlined context, and an explicit model per role, Project workers included:
 
 - Code, prose, and judgment: `claude-opus-5-5-xhigh-fast`.
-- Trivial mechanical edits: `claude-opus-5-5-high-fast`.
+- Trivial mechanical edits and verification (`swarm workers`): `claude-opus-5-5-high-fast`.
 - Diverse review and design panels: one runner each on `claude-fable-5-2-high`, `claude-opus-5-5-high-fast`, and `gemini-4-neon-xhigh`.
 
 **Fable 5.2 is an exception.** It runs outside a panel only when the user named it for this task or two Opus 5.5 xhigh runs of the same brief failed its check. Say which. Difficulty alone never qualifies.
 
-**Match the model to the job.** Start from the role's line or default, keep its family, and set the level the job needs. The `/setup-pstack` budget sets each role's starting level. Panel seats keep their listed level. Raise any other role one step, up to xhigh, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above xhigh. Opus 5.5 always runs its `-fast` slug. Verification always runs on the `swarm workers` model, `claude-opus-5-5-high-fast` by default. A Gemini seat runs at `gemini-4-neon-xhigh` unless its line names another level. If the Task tool rejects a slug, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid slug of the same family, then omit `model`. Say so.
+A `pstack-models` rule from `/setup-pstack` overrides these defaults per role. Read [models.md](models.md) when that rule exists, when you change a role's level, or when a slug is rejected.
 
 You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
 

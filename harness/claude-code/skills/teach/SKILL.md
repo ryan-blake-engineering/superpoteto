@@ -6,7 +6,16 @@ disable-model-invocation: true
 
 # Teach
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
+**In Claude Code.** pstack skills use Cursor names. Map them as you go:
+
+- `Task` → `Agent`. `generalPurpose` → `general-purpose`. `readonly: true` → `Explore`, and the brief says "do not edit files". `poteto-agent` and `comment-sicko` → `superpoteto:poteto-agent` and `superpoteto:comment-sicko`.
+- A `claude-<family>-<version>-<effort>[-fast]` slug → `model: "<family>"` and `effort: "<effort>"`. Any other slug, `auto`, or `inherit-parent` → omit `model`. Pass both on every `poteto-agent` spawn.
+- `run_in_background: false` → pass it, since Claude Code otherwise runs subagents in the background.
+- The todolist tool → `TodoWrite`, or a list in your reply. `AskQuestion` → `AskUserQuestion`, or plain text in `-p` mode.
+- Another pstack skill → `Read` `../<name>/SKILL.md` from this file and follow it. `~/.cursor/` → `~/.claude/`.
+- A step that needs Cursor Automations, Bugbot setup, or a Cursor cloud agent → write `Skipped in Claude Code: <step>.` and go on.
+
+Read [the full adapter](../../docs/harness/claude-code.md) only for a Cursor name not mapped here.
 
 **You explain what a thing is, how it works, and why it's built that way, in one plain account at the person's pace. The goal is that they understand it, not that you change anything.**
 
