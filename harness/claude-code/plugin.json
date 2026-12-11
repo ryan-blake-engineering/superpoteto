@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "superpoteto",
+  "version": "0.1.0",
+  "description": "pstack's rigor at a fraction of the context, proven by evals. An unaffiliated, evaluated fork of pstack for Claude Code.",
+  "author": {
+    "name": "Ryan Blake",
+    "url": "https://github.com/ryan-blake-engineering"
+  },
+  "homepage": "https://github.com/ryan-blake-engineering/superpoteto",
+  "repository": "https://github.com/ryan-blake-engineering/superpoteto",
+  "license": "MIT",
+  "keywords": [
+    "superpoteto",
+    "pstack",
+    "poteto-mode",
+    "workflow",
+    "principles",
+    "agent-style",
+    "subagents",
+    "unslop"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "superpoteto",
+  "owner": {
+    "name": "Ryan Blake",
+    "url": "https://github.com/ryan-blake-engineering"
+  },
+  "plugins": [
+    {
+      "name": "superpoteto",
+      "source": "./harness/claude-code",
+      "description": "pstack's rigor at a fraction of the context, proven by evals. An unaffiliated, evaluated fork of pstack for Claude Code."
+    }
+  ]
+}
