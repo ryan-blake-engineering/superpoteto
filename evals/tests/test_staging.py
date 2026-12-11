@@ -1,0 +1,68 @@
+"""Tests for evals/lib/staging.py: building one arm's eval folder and finding run workspaces."""
+import pathlib
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "lib"))
+
+import staging  # noqa: E402
+
+
+class RewritePromptTest(unittest.TestCase):
+    def test_points_slash_commands_at_the_arm_plugin(self):
+        text = "---\nruns: 3\n---\n/superpoteto:poteto-mode fix the bug\n"
+        self.assertEqual(staging.rewrite_prompt(text, "pstack"), "---\nruns: 3\n---\n/pstack:poteto-mode fix the bug\n")
+
+    def test_leaves_superpoteto_arm_unchanged(self):
+        text = "/superpoteto:poteto-mode fix the bug"
+        self.assertEqual(staging.rewrite_prompt(text, "superpoteto"), text)
+
+    def test_only_rewrites_slash_command_prefixes(self):
+        text = "see https://github.com/ryan-blake-engineering/superpoteto for details"
+        self.assertEqual(staging.rewrite_prompt(text, "pstack"), text)
+
+
+class StageArmTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        plugin = self.tmp / "plugin"
+        (plugin / ".claude-plugin").mkdir(parents=True)
+        (plugin / ".claude-plugin" / "plugin.json").write_text('{"name": "pstack"}')
+        case = self.tmp / "cases" / "bugfix-x"
+        (case / "graders").mkdir(parents=True)
+        (case / "prompt.md").write_text("/superpoteto:poteto-mode go\n")
+        (case / "graders" / "g.md").write_text("---\ntype: regex\n---\n")
+        (case / "scaffold.sh").write_text("#!/bin/sh\n")
+        (case / "scaffold.sh").chmod(0o755)
+        self.plugin, self.cases = plugin, self.tmp / "cases"
+
+    def test_copies_plugin_and_cases_with_rewritten_prompts(self):
+        dest = staging.stage_arm(self.plugin, self.cases, self.tmp / "stage", plugin_name="pstack")
+        self.assertTrue((dest / ".claude-plugin" / "plugin.json").is_file())
+        self.assertEqual((dest / "evals" / "bugfix-x" / "prompt.md").read_text(), "/pstack:poteto-mode go\n")
+        self.assertTrue((dest / "evals" / "bugfix-x" / "graders" / "g.md").is_file())
+
+    def test_keeps_scaffold_scripts_executable(self):
+        dest = staging.stage_arm(self.plugin, self.cases, self.tmp / "stage", plugin_name="pstack")
+        self.assertTrue((dest / "evals" / "bugfix-x" / "scaffold.sh").stat().st_mode & 0o111)
+
+    def test_refuses_to_reuse_an_existing_stage(self):
+        staging.stage_arm(self.plugin, self.cases, self.tmp / "stage", plugin_name="pstack")
+        with self.assertRaises(FileExistsError):
+            staging.stage_arm(self.plugin, self.cases, self.tmp / "stage", plugin_name="pstack")
+
+
+class WorkspaceFromTraceTest(unittest.TestCase):
+    def test_workspace_sits_beside_the_trace_in_the_kept_folder(self):
+        trace = pathlib.Path("/private/tmp/e-abc123/out/trace.jsonl")
+        self.assertEqual(staging.kept_root(trace), pathlib.Path("/private/tmp/e-abc123"))
+        self.assertEqual(staging.workspace_dir(trace), pathlib.Path("/private/tmp/e-abc123/sealed/home/cwd"))
+
+    def test_rejects_a_trace_outside_a_kept_folder(self):
+        with self.assertRaises(ValueError):
+            staging.kept_root(pathlib.Path("/tmp/somewhere/trace.jsonl"))
+
+
+if __name__ == "__main__":
+    unittest.main()
