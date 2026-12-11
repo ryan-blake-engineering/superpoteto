@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">SuperPoteto</title>
+  <desc id="desc">An original mascot: a cheerful superhero potato with a sprout, flight goggles, a teal cape and a gold emblem showing curly braces.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A3A6B"/>
+      <stop offset="1" stop-color="#141B36"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E8B57A"/>
+      <stop offset="1" stop-color="#C98A4E"/>
+    </linearGradient>
+    <linearGradient id="cape" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1FC7B5"/>
+      <stop offset="1" stop-color="#0E8C80"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+
+  <!-- sparkles -->
+  <g fill="#FFD25A">
+    <path d="M96 118 l7 19 19 7 -19 7 -7 19 -7 -19 -19 -7 19 -7z"/>
+    <path d="M424 96 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z"/>
+    <path d="M440 402 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+    <circle cx="72" cy="300" r="4"/>
+    <circle cx="456" cy="250" r="3.5"/>
+  </g>
+
+  <!-- speed lines -->
+  <g stroke="#6F86C9" stroke-width="7" stroke-linecap="round" opacity="0.55">
+    <line x1="58" y1="208" x2="112" y2="208"/>
+    <line x1="42" y1="236" x2="104" y2="236"/>
+    <line x1="64" y1="264" x2="110" y2="264"/>
+  </g>
+
+  <!-- cape -->
+  <path d="M196 222 C 140 252, 108 330, 86 424 L 140 404 L 148 446 L 206 410 L 236 286 Z"
+        fill="url(#cape)" stroke="#0A5F57" stroke-width="7" stroke-linejoin="round"/>
+
+  <!-- legs and boots -->
+  <g stroke="#7A4B22" stroke-width="16" stroke-linecap="round">
+    <line x1="240" y1="420" x2="234" y2="456"/>
+    <line x1="302" y1="420" x2="308" y2="456"/>
+  </g>
+  <ellipse cx="228" cy="462" rx="24" ry="12" fill="#1FC7B5" stroke="#0A5F57" stroke-width="6"/>
+  <ellipse cx="314" cy="462" rx="24" ry="12" fill="#1FC7B5" stroke="#0A5F57" stroke-width="6"/>
+
+  <!-- arm on hip -->
+  <path d="M160 300 C 128 318, 128 348, 162 360" fill="none" stroke="#7A4B22" stroke-width="22" stroke-linecap="round"/>
+  <path d="M160 300 C 128 318, 128 348, 162 360" fill="none" stroke="#D9A066" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- body -->
+  <path d="M272 118 C 352 116, 394 188, 390 278 C 386 368, 342 428, 270 430 C 192 432, 150 372, 152 282 C 154 190, 196 120, 272 118 Z"
+        fill="url(#skin)" stroke="#7A4B22" stroke-width="8"/>
+
+  <!-- potato spots -->
+  <g fill="#B5773F" opacity="0.75">
+    <ellipse cx="200" cy="338" rx="10" ry="6"/>
+    <ellipse cx="344" cy="350" rx="8" ry="5"/>
+    <ellipse cx="356" cy="226" rx="7" ry="4"/>
+    <ellipse cx="190" cy="240" rx="5" ry="3.5"/>
+    <ellipse cx="300" cy="404" rx="6" ry="4"/>
+  </g>
+
+  <!-- raised arm with fist -->
+  <path d="M378 296 C 410 280, 424 252, 430 220" fill="none" stroke="#7A4B22" stroke-width="22" stroke-linecap="round"/>
+  <path d="M378 296 C 410 280, 424 252, 430 220" fill="none" stroke="#D9A066" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="432" cy="212" r="18" fill="#E2AA6E" stroke="#7A4B22" stroke-width="6"/>
+
+  <!-- sprout -->
+  <path d="M272 120 C 272 104, 270 94, 266 84" fill="none" stroke="#3F8F34" stroke-width="7" stroke-linecap="round"/>
+  <path d="M266 88 C 246 70, 226 74, 220 86 C 236 96, 254 96, 266 88 Z" fill="#62C04E" stroke="#3F8F34" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M268 92 C 282 68, 304 66, 314 78 C 302 94, 284 98, 268 92 Z" fill="#62C04E" stroke="#3F8F34" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- goggles -->
+  <path d="M160 196 C 200 176, 344 176, 386 196" fill="none" stroke="#2B2D42" stroke-width="18" stroke-linecap="round"/>
+  <g stroke="#2B2D42" stroke-width="8">
+    <circle cx="234" cy="186" r="27" fill="#8FE3FF"/>
+    <circle cx="310" cy="186" r="27" fill="#8FE3FF"/>
+  </g>
+  <line x1="261" y1="184" x2="283" y2="184" stroke="#2B2D42" stroke-width="8" stroke-linecap="round"/>
+  <g fill="#FFFFFF" opacity="0.85">
+    <ellipse cx="224" cy="176" rx="8" ry="5"/>
+    <ellipse cx="300" cy="176" rx="8" ry="5"/>
+  </g>
+
+  <!-- face -->
+  <g fill="#1B1B24">
+    <ellipse cx="240" cy="250" rx="11" ry="14"/>
+    <ellipse cx="304" cy="250" rx="11" ry="14"/>
+  </g>
+  <g fill="#FFFFFF">
+    <circle cx="244" cy="244" r="4"/>
+    <circle cx="308" cy="244" r="4"/>
+  </g>
+  <g fill="#F08A8A" opacity="0.7">
+    <ellipse cx="210" cy="282" rx="15" ry="8"/>
+    <ellipse cx="334" cy="282" rx="15" ry="8"/>
+  </g>
+  <path d="M248 284 Q 272 310 296 284" fill="none" stroke="#1B1B24" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- emblem -->
+  <path d="M272 326 L 304 344 L 304 380 L 272 398 L 240 380 L 240 344 Z"
+        fill="#FFC83D" stroke="#7A4B22" stroke-width="6" stroke-linejoin="round"/>
+  <text x="272" y="373" text-anchor="middle" font-family="Menlo, Monaco, Consolas, monospace" font-weight="700" font-size="30" fill="#1B1B24">{ }</text>
+</svg>
