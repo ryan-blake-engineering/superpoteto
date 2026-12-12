@@ -22,13 +22,20 @@ Requirements:
 - Python 3.12 or newer.
 - Node, which regenerates the SuperPoteto plugin.
 - The upstream clone at `../upstream/cursor-plugins`, next to the main checkout. To use a clone somewhere else,
-  pass `--upstream`.
+  pass `--upstream`. To measure a change you plan to propose upstream, commit it on a branch of that clone and
+  pass `--arm pstack --upstream-ref <branch>`. The run records the commit it staged.
 
 - A standalone git: `brew install git`. On macOS, `/usr/bin/git` needs the Command Line Tools, which the
   eval sandbox blocks. The runner puts a small `git` wrapper first on the sandbox's PATH. It goes in the
   staged plugin folder, because the sandbox can read that folder.
 
 Evals that grant Bash refuse to run if `~/.aws` contains symlinks.
+
+The `delegation` tag holds two cases, `delegate-headless` and `delegate-headless-long`. They are the
+`feature-task-sorting` and `long-multicurrency` tasks, with the prompt asking for a subagent to do the
+implementation. They test whether the main agent waits for its subagent in a non-interactive run. After the
+final turn, `claude -p` waits about 10 minutes for a background subagent, then kills it. So only the long case
+can lose work. `abandoned_subagents` in `results.json` counts subagents killed this way.
 
 Each run writes `evals/results/<time>-<arm>/`:
 
