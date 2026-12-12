@@ -5,12 +5,16 @@
 the arm's packaged Claude Code plugin plus the shared cases, with each prompt's
 `/superpoteto:` slash prefix pointed at that arm's plugin name.
 """
+import json
 import pathlib
 import re
 import shutil
 
 SOURCE_PLUGIN = "superpoteto"
 SLASH_PREFIX = re.compile(rf"(?m)(^|\s)/{SOURCE_PLUGIN}:")
+SLASH_COMMAND = re.compile(rf"(?m)(^|\s)/{SOURCE_PLUGIN}:[a-z0-9-]+[ \t]*")
+# The no-plugin arm: Claude Code with an empty plugin and the task without the slash command.
+BARE_ARM = "bare"
 KEPT_PREFIX = "e-"
 SHIM_DIR = ".eval-bin"
 # The agent can read the staged plugin folder, so files that would give the task away stay out of it.
@@ -21,8 +25,19 @@ STANDALONE_GIT_CANDIDATES = ("/opt/homebrew/bin/git", "/usr/local/bin/git")
 
 
 def rewrite_prompt(text, plugin_name):
-    """Point `/superpoteto:<skill>` slash commands at `plugin_name`."""
+    """Point `/superpoteto:<skill>` slash commands at `plugin_name`, or drop them for the bare arm."""
+    if plugin_name == BARE_ARM:
+        return SLASH_COMMAND.sub(lambda m: m.group(1), text)
     return SLASH_PREFIX.sub(lambda m: f"{m.group(1)}/{plugin_name}:", text)
+
+
+def bare_plugin(dest):
+    """An empty plugin, so `claude plugin eval` runs Claude Code with no skills or agents added."""
+    dest = pathlib.Path(dest)
+    (dest / ".claude-plugin").mkdir(parents=True)
+    manifest = {"name": BARE_ARM, "version": "0.0.0", "description": "No skills or agents: the no-plugin eval arm."}
+    (dest / ".claude-plugin" / "plugin.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    return dest
 
 
 def stage_arm(plugin_tree, cases_dir, dest, *, plugin_name):

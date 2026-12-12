@@ -10,7 +10,11 @@ model and tools. A change ships only if it uses less context and passes at least
 python3 evals/run_eval.py --arm superpoteto --runs 1 --max-cost-usd 15
 python3 evals/run_eval.py --arm pstack      --runs 1 --max-cost-usd 15
 python3 evals/run_eval.py --arm pstack --case 'bugfix-*' --runs 3 --max-cost-usd 30
+python3 evals/run_eval.py --arm bare --tag short --runs 3 --max-cost-usd 15
 ```
+
+The `bare` arm is the floor: Claude Code with an empty plugin, and each task without its slash command. No
+skill change can push a case's peak context below it.
 
 Requirements:
 
@@ -39,6 +43,7 @@ Nothing under `evals/results/` is committed, because it holds paths from your ma
 ```sh
 python3 evals/baseline.py promote evals/results/<run>/results.json [...] --out evals/baselines/<name>.json
 python3 evals/baseline.py compare evals/baselines/pstack.json evals/baselines/superpoteto.json
+python3 evals/baseline.py compare evals/baselines/pstack.json evals/baselines/superpoteto.json --floor evals/baselines/bare.json
 ```
 
 `promote` merges the runs of one arm, for example its short and long suites. It keeps the pins (model,
@@ -48,6 +53,12 @@ Commit the files it writes to `evals/baselines/`.
 `compare` takes baselines or raw `results.json` files. For each case it prints the pass count, the median
 peak context and cost with their min and max, and arm b's change in peak context against arm a. Judge a
 change by the medians across cases and by whether the ranges overlap, not by one case.
+
+With `--floor`, it also prints each case's change in overhead: the peak context above the bare arm's median
+peak. On short cases Claude Code alone is most of the peak, so this shows what a skill change did more
+clearly than the raw peak. Per case it is noisy too: two identical arms differed by -44% to +105%. A case is
+left out when the first arm adds less than 10% of the floor, as pstack does on the long and marathon cases:
+a percentage of an overhead that small is only noise.
 
 ## What is measured
 

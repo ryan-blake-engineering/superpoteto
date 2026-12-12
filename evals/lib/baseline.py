@@ -55,12 +55,32 @@ def _change_pct(a, b):
     return (b["peak_context"]["median"] - a["peak_context"]["median"]) / a["peak_context"]["median"] * 100
 
 
-def compare(runs_a, runs_b):
-    """Per case: each arm's run counts and metric spreads, and arm b's peak-context change versus a."""
+# Below this share of the floor, a's overhead is within run-to-run noise, so a percentage change of it means nothing.
+MIN_OVERHEAD_SHARE = 0.10
+
+
+def _overhead_change_pct(a, b, floor_peak):
+    """Change in peak context above the floor (b's overhead versus a's), or None when a's overhead is unmeasurable."""
+    if floor_peak is None or not a or not b or not a["peak_context"] or not b["peak_context"]:
+        return None
+    overhead_a = a["peak_context"]["median"] - floor_peak
+    if overhead_a < floor_peak * MIN_OVERHEAD_SHARE:
+        return None
+    return (b["peak_context"]["median"] - floor_peak - overhead_a) / overhead_a * 100
+
+
+def compare(runs_a, runs_b, runs_floor=()):
+    """Per case: each arm's run counts and metric spreads, and arm b's peak-context change versus a.
+
+    With `runs_floor` (the no-plugin arm), also the change in each arm's overhead above the floor's median peak.
+    """
     cases = sorted({r["case"] for r in runs_a} | {r["case"] for r in runs_b})
     rows = []
     for case in cases:
         a = _arm_summary([r for r in runs_a if r["case"] == case])
         b = _arm_summary([r for r in runs_b if r["case"] == case])
-        rows.append({"case": case, "a": a, "b": b, "peak_change_pct": _change_pct(a, b)})
+        floor = spread(r.get("peak_context") for r in runs_floor if r["case"] == case and not r.get("error"))
+        floor_peak = floor["median"] if floor else None
+        rows.append({"case": case, "a": a, "b": b, "peak_change_pct": _change_pct(a, b),
+                     "floor_peak": floor_peak, "overhead_change_pct": _overhead_change_pct(a, b, floor_peak)})
     return rows

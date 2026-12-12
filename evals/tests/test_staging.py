@@ -23,6 +23,19 @@ class RewritePromptTest(unittest.TestCase):
         text = "see https://github.com/ryan-blake-engineering/superpoteto for details"
         self.assertEqual(staging.rewrite_prompt(text, "pstack"), text)
 
+    def test_bare_arm_drops_the_slash_command_and_keeps_the_task(self):
+        text = "---\nruns: 3\n---\n/superpoteto:poteto-mode fix the bug\n"
+        self.assertEqual(staging.rewrite_prompt(text, staging.BARE_ARM), "---\nruns: 3\n---\nfix the bug\n")
+
+
+class BarePluginTest(unittest.TestCase):
+    def test_writes_a_manifest_with_no_skills_or_agents(self):
+        dest = pathlib.Path(tempfile.mkdtemp()) / "bare"
+        tree = staging.bare_plugin(dest)
+        self.assertEqual(sorted(p.relative_to(tree).as_posix() for p in tree.rglob("*") if p.is_file()),
+                         [".claude-plugin/plugin.json"])
+        self.assertIn('"name": "bare"', (tree / ".claude-plugin" / "plugin.json").read_text())
+
 
 class StageArmTest(unittest.TestCase):
     def setUp(self):

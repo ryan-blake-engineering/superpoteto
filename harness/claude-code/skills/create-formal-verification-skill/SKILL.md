@@ -6,7 +6,16 @@ disable-model-invocation: true
 
 # Create a formal verification skill
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
+**In Claude Code.** pstack skills use Cursor names. Map them as you go:
+
+- `Task` → `Agent`. `generalPurpose` → `general-purpose`. `readonly: true` → `Explore`, and the brief says "do not edit files". `poteto-agent` and `comment-sicko` → `superpoteto:poteto-agent` and `superpoteto:comment-sicko`.
+- A `claude-<family>-<version>-<effort>[-fast]` slug → `model: "<family>"` and `effort: "<effort>"`. Any other slug, `auto`, or `inherit-parent` → omit `model`. Pass both on every `poteto-agent` spawn.
+- `run_in_background: false` → pass it, since Claude Code otherwise runs subagents in the background.
+- The todolist tool → `TodoWrite`, or a list in your reply. `AskQuestion` → `AskUserQuestion`, or plain text in `-p` mode.
+- Another pstack skill → `Read` `../<name>/SKILL.md` from this file and follow it. `~/.cursor/` → `~/.claude/`.
+- A step that needs Cursor Automations, Bugbot setup, or a Cursor cloud agent → write `Skipped in Claude Code: <step>.` and go on.
+
+Read [the full adapter](../../docs/harness/claude-code.md) only for a Cursor name not mapped here.
 
 A test checks the cases that someone thought to write. Formal verification checks every case in a stated scope: every order of steps in a model, every input up to a bound, or every input. This skill finds the part of the repo where that matters most, verifies one property of it, and leaves a project-local skill that lets the next agent check a change against that property. Write that skill for an agent who reads it cold, mid-change, and has never seen your work. The user must be able to trust the result and act on it without learning the verification language.
 

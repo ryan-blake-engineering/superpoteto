@@ -35,7 +35,7 @@ const TERMS = [
   { key: "`readonly: true`", re: /readonly: (true|false)|readonly\/Ask/ },
   { key: "`environment: \"cloud\"`", re: /environment: "(cloud|local)"/ },
   { key: "cloud_base_branch", re: /cloud_base_branch/ },
-  { key: "`run_in_background: true`", re: /run_in_background/ },
+  { key: "`run_in_background`", re: /run_in_background/ },
   { key: "`resume`", re: /`resume`/ },
   { key: "`file_attachments`", re: /file_attachments/ },
   { key: "claude-", re: /\bclaude-[a-z]+-\d/ },
@@ -115,6 +115,22 @@ function has(files, path) {
   return files.has(path) || [...files.keys()].some((key) => key.startsWith(`${path}/`));
 }
 
+// The adapter rows a skill needs on most runs, inlined so the agent maps Cursor names without reading the whole adapter.
+function brief(plugin) {
+  return [
+    "**In Claude Code.** pstack skills use Cursor names. Map them as you go:",
+    "",
+    `- \`Task\` → \`Agent\`. \`generalPurpose\` → \`general-purpose\`. \`readonly: true\` → \`Explore\`, and the brief says "do not edit files". \`poteto-agent\` and \`comment-sicko\` → \`${plugin}:poteto-agent\` and \`${plugin}:comment-sicko\`.`,
+    "- A `claude-<family>-<version>-<effort>[-fast]` slug → `model: \"<family>\"` and `effort: \"<effort>\"`. Any other slug, `auto`, or `inherit-parent` → omit `model`. Pass both on every `poteto-agent` spawn.",
+    "- `run_in_background: false` → pass it, since Claude Code otherwise runs subagents in the background.",
+    "- The todolist tool → `TodoWrite`, or a list in your reply. `AskQuestion` → `AskUserQuestion`, or plain text in `-p` mode.",
+    "- Another pstack skill → `Read` `../<name>/SKILL.md` from this file and follow it. `~/.cursor/` → `~/.claude/`.",
+    "- A step that needs Cursor Automations, Bugbot setup, or a Cursor cloud agent → write `Skipped in Claude Code: <step>.` and go on.",
+    "",
+    `Read [the full adapter](../../${ADAPTER}) only for a Cursor name not mapped here.`,
+  ].join("\n");
+}
+
 function render() {
   // Skills read the adapter, the guide, and the README at runtime, so Claude Code never fetches them.
   const copies = [
@@ -125,9 +141,7 @@ function render() {
     join(PSTACK, "README.md"),
   ];
   const files = new Map(copies.map((path) => [relative(PSTACK, path), file(path)]));
-  const line =
-    `In Claude Code, read [the Claude Code adapter](../../${ADAPTER}) once per session before you follow this skill. ` +
-    "It maps the Cursor names in pstack skills to Claude Code.";
+  const line = brief(JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8")).name);
   for (const [skill, { wrap }] of classes) {
     const path = `skills/${skill}/SKILL.md`;
     const text = files.get(path).bytes.toString("utf8");
