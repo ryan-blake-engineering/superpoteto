@@ -55,12 +55,16 @@ def _change_pct(a, b):
     return (b["peak_context"]["median"] - a["peak_context"]["median"]) / a["peak_context"]["median"] * 100
 
 
+# Below this share of the floor, a's overhead is within run-to-run noise, so a percentage change of it means nothing.
+MIN_OVERHEAD_SHARE = 0.10
+
+
 def _overhead_change_pct(a, b, floor_peak):
-    """Change in peak context above the floor (b's overhead versus a's), or None."""
+    """Change in peak context above the floor (b's overhead versus a's), or None when a's overhead is unmeasurable."""
     if floor_peak is None or not a or not b or not a["peak_context"] or not b["peak_context"]:
         return None
     overhead_a = a["peak_context"]["median"] - floor_peak
-    if overhead_a <= 0:
+    if overhead_a < floor_peak * MIN_OVERHEAD_SHARE:
         return None
     return (b["peak_context"]["median"] - floor_peak - overhead_a) / overhead_a * 100
 

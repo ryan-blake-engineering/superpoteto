@@ -72,6 +72,12 @@ class CompareTest(unittest.TestCase):
         row = baseline.compare([run("x", 20, 0.3)], [run("x", 25, 0.3)], [run("x", 20, 0.2)])[0]
         self.assertIsNone(row["overhead_change_pct"])
 
+    def test_no_overhead_change_when_a_adds_too_little_above_the_floor_to_measure(self):
+        # 5k above an 86k floor is under 10% of the floor: a percentage of it would only show noise.
+        row = baseline.compare([run("x", 91, 1.0)], [run("x", 73, 1.0)], [run("x", 86, 1.0)])[0]
+        self.assertEqual(row["floor_peak"], 86)
+        self.assertIsNone(row["overhead_change_pct"])
+
     def test_cases_missing_from_one_arm_still_appear(self):
         rows = baseline.compare([run("x", 1, 0.1)], [run("y", 1, 0.1)])
         self.assertEqual([r["case"] for r in rows], ["x", "y"])

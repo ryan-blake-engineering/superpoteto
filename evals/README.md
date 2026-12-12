@@ -56,7 +56,9 @@ change by the medians across cases and by whether the ranges overlap, not by one
 
 With `--floor`, it also prints each case's change in overhead: the peak context above the bare arm's median
 peak. On short cases Claude Code alone is most of the peak, so this shows what a skill change did more
-clearly than the raw peak. Per case it is noisy too: two identical arms differed by -44% to +105%.
+clearly than the raw peak. Per case it is noisy too: two identical arms differed by -44% to +105%. A case is
+left out when the first arm adds less than 10% of the floor, as pstack does on the long and marathon cases:
+a percentage of an overhead that small is only noise.
 
 ## What is measured
 
