@@ -4,15 +4,9 @@ In this page you install the plugin, pick which models pstack uses, and run your
 
 ## Install the plugin
 
-In a Cursor chat, run:
+SuperPoteto targets Claude Code. In Cursor, `/add-plugin pstack` installs upstream pstack, not SuperPoteto.
 
-```text
-/add-plugin pstack
-```
-
-Cursor confirms the plugin is installed.
-
-In Claude Code, run `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. Claude Code prefixes plugin commands, so each command in this guide takes a `pstack:` prefix there, such as `/pstack:setup-pstack`, which writes its model rule to `~/.claude/rules/pstack-models.md`. The [Claude Code adapter](../harness/claude-code.md) covers the other differences.
+In Claude Code, run `/plugin marketplace add ryan-blake-engineering/superpoteto`, then `/plugin install superpoteto@superpoteto`. Claude Code prefixes plugin commands, so each command in this guide takes a `superpoteto:` prefix there, such as `/superpoteto:setup-pstack`, which writes its model rule to `~/.claude/rules/pstack-models.md`. The [Claude Code adapter](../harness/claude-code.md) covers the other differences.
 
 ## Pick your models
 
