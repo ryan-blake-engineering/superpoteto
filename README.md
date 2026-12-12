@@ -1,69 +1,71 @@
-# pstack
+<p align="center"><img src="./assets/logo.png" alt="SuperPoteto mascot" width="160"></p>
 
-i'm [poteto](https://x.com/poteto). i'm not a president or ceo, but i've worked with millions of lines of code at Meta, Netflix, and Cursor. i'm also on the react core team where i help build and maintain react compiler.
+# SuperPoteto
 
-there's a growing sense that ai writes too much slop code. i agree. i don't want to ship like a team of twenty slop artists. throughput without quality is not a goal i aspire to. if you want to go fast, go deep first. 
+pstack's rigor at a fraction of the context, proven by evals.
 
-**pstack is my answer.** these are the same skills i use every day to ship high quality code at Cursor. this turns cursor into a real engineering team. the goal is not to maximize loc, in fact it's the opposite. pstack helps you write less, but higher quality code.
+SuperPoteto is a fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack), the engineering skills by [poteto](https://x.com/poteto). It keeps pstack's playbooks, skills and principles, and changes how `poteto-mode` spends context so long sessions stay small. Every change is measured against upstream pstack with the [evals](./evals/README.md) in this repository, and a change stays only if the evals show it helps.
 
-**pstack gives you fearless parallelism.** when you can go deep on one agent and trust it to write good, verifiable code, you can truly parallelize with confidence. start multiple agents up with `poteto-mode` and trust that they'll apply rigorous engineering principles to their work.
+SuperPoteto targets Claude Code. The repository still carries pstack's Cursor manifest, but the evals don't cover Cursor.
 
-**cursor gives you the best of all worlds.** every frontier model has its strengths and weaknesses. use any model with pstack. in fact, many of my skills use multi-model workflows to take advantage of each model's unique strengths.
+## Results so far
 
-fork it. improve it. make it yours. PRs are welcome! 
+Phase 1, against pstack 0.15.51, on 15 tasks with 3 runs each (Claude Code 2.1.345, `claude-opus-5-5`):
 
-## install
+| Tasks | pstack | SuperPoteto | Peak context |
+| --- | --- | --- | --- |
+| 10 short tasks | 30/30 pass | 30/30 pass | −5% typical |
+| 2 long tasks | 6/6 pass | 5/6 pass | −20% and −14% |
+| 2 resumed tasks | 6/6 pass | 6/6 pass | −13% and −11% |
+| Marathon, 3 tasks in one session | 3/3 pass, 157k | 3/3 pass, 55k | −65%, at 3× the cost |
+
+- **Across all 15 tasks**, the median change in peak context is −6%. An A/A test with identical skills moved it −1%.
+- **Only the marathon** clears run-to-run noise. It also costs about 3× as much per run ($10.76 against $3.61), because each part goes to its own subagent.
+- **The one failure** missed a bug that the unchanged skills also missed in Phase 0, so it reflects the task's difficulty.
+
+Full tables, method and caveats: [Phase 0 baseline](./docs/superpoteto/phase-0-baseline.md) and [Phase 1 results](./docs/superpoteto/phase-1-results.md).
+
+## What's different from pstack
+
+- **A context budget.** `poteto-mode` searches with `rg -n` and reads only the lines it needs. It sends long command output to a file and reads the tail, and it reviews diffs by `--stat` first.
+- **One subagent per independent part.** The main chat keeps the plan and the constraints that cross parts. It reviews each part's commit and runs the final check.
+- **Delegated reading.** Reading more than about 3 files or 300 lines goes to a read-only subagent, which reports at most 40 lines with `file:line` pointers.
+- **Foreground subagents.** Subagents run with `run_in_background: false`, and the agent never ends its turn while one is still running. In a headless run (`claude -p`, CI), a background subagent still running 10 minutes after the final turn is stopped and its work is dropped.
+- **Capped worker reports.** A worker opens with PASS, ISSUES or BLOCKED, then reports at most 40 lines.
+- **Built for Claude Code.** Each skill carries a short Cursor-to-Claude Code name map, so sessions don't read the full adapter doc. Model-selection detail lives in `models.md` and is read only when needed.
+
+## Install
+
+In Claude Code:
 
 ```bash
-/add-plugin pstack
+/plugin marketplace add ryan-blake-engineering/superpoteto
+/plugin install superpoteto@superpoteto
 ```
 
-in claude code:
+Install SuperPoteto or pstack, not both. Both ship `poteto-mode` and `poteto-agent`, so with both installed an agent can load pstack's copy instead.
 
-```bash
-/plugin marketplace add cursor/plugins
-/plugin install pstack@cursor-plugins
-```
+Claude Code prefixes plugin commands, so `/poteto-mode` is `/superpoteto:poteto-mode`. The [Claude Code adapter](./docs/harness/claude-code.md) maps the other Cursor names that skills use. A step that needs a Cursor-only feature, such as Bugbot or Cursor Automations, is skipped with a one-line note.
 
-claude code leaves auto-update off for third-party marketplaces, so pstack stays on the version you installed. to turn it on, run `/plugin`, open the **marketplaces** tab, select `cursor-plugins`, and choose **enable auto-update**. to update once by hand, run `claude plugin update pstack@cursor-plugins`.
+Claude Code installs a generated copy of the plugin from [`harness/claude-code/`](./harness/claude-code). After you change a skill, run `node scripts/generate-harness.mjs` from the repository root and commit the result.
 
-claude code prefixes plugin commands and agents, so `/poteto-mode` is `/pstack:poteto-mode`. the [claude code adapter](./docs/harness/claude-code.md) maps every other cursor name. in claude code, `/pstack:setup-pstack` writes your model choices to `~/.claude/rules/pstack-models.md`, and a step that needs a cursor-only feature, such as bugbot or automations, is skipped with a one-line note.
+## Get started
 
-claude code installs a generated copy of pstack, including this readme and the guide, from [`harness/pstack/`](https://github.com/cursor/plugins/tree/main/harness/pstack) at the repository root. after you change pstack, run `node scripts/generate-pstack-harness-trees.mjs` from the repository root and commit the result. ci fails while the generated copy is out of date.
-
-## get started
-
-two steps:
-
-1. run [`/setup-pstack`](./skills/setup-pstack/SKILL.md), pick a reasoning budget, and choose which models you want.
-2. use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) whenever you're doing anything that requires rigor.
-
-new here? the [pstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [`/poteto-help`](./skills/poteto-help/SKILL.md).
-
-that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to opus 5.5 at xhigh, and no role runs above xhigh. outside a review panel, fable 5.2 runs only when you name it or after two opus 5.5 runs of the same brief fail. the default panel is fable 5.2 / opus 5.5 / gemini 4 neon. [`/setup-pstack`](./skills/setup-pstack/SKILL.md) changes any of it.
-
-## usage
-
-use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) at the start of a task. it reads your request, picks from a set of playbooks, and runs the other skills as the steps need them.
-
-pick `/poteto-mode` from the `/` menu before you type your task, so cursor attaches the skill to the message.
-
-### just use [`/poteto-mode`](./skills/poteto-mode/SKILL.md)
-
-this skill is the main shortcut. i use it whenever i need the agent to do rigorous engineering work. it comes with twenty-two playbooks:
+1. Run [`/superpoteto:setup-pstack`](./skills/setup-pstack/SKILL.md). Pick a reasoning budget and the models for each role. It writes `~/.claude/rules/pstack-models.md`.
+2. Start any task that needs rigor with [`/superpoteto:poteto-mode`](./skills/poteto-mode/SKILL.md).
 
 ```
-/poteto-mode this pr has a subtle bug where the scroll drifts every 750ms even when idle. repro
-first, then fix and verify.
+/superpoteto:poteto-mode this pr has a subtle bug where the scroll drifts every 750ms even when idle. repro first, then fix and verify.
 ```
 
-```
-/poteto-mode i'm going to bed. land the stack even if ci flakes. i want everything merged by
-morning.
-```
+New to pstack? The [guide](./docs/guide/README.md) walks through a first real task. Unsure which skill fits? Ask [`/superpoteto:poteto-help`](./skills/poteto-help/SKILL.md).
+
+## How poteto-mode works
+
+`poteto-mode` reads your request and matches it to a playbook. It opens a todo list from the playbook's steps and runs the other skills as the steps need them. The full rules are in [`skills/poteto-mode/SKILL.md`](./skills/poteto-mode/SKILL.md).
 
 <details>
-<summary>the twenty-two playbooks</summary>
+<summary>The 22 playbooks</summary>
 
 | playbook | for |
 |---|---|
@@ -92,34 +94,12 @@ morning.
 
 </details>
 
+## Skills
 
-
-when invoked it:
-
-1. matches your task to a [playbook](./skills/poteto-mode/playbooks/) and opens a todo list whose first items are its steps, copied in verbatim.
-2. routes to the other skills as the steps fire.
-3. writes unslopped replies framed for the consumer and the maintainer.
-
-the full rules and playbooks live in [`skills/poteto-mode/SKILL.md`](./skills/poteto-mode/SKILL.md).
-
-to keep [`/poteto-mode`](./skills/poteto-mode/SKILL.md) on across turns, pick it from the `/` menu and press option+enter (mac) or alt+enter (windows) instead of enter. that makes it a [custom mode](https://cursor.com/docs/skills#using-a-skill-as-a-custom-mode), which cursor offers in the agents window and the cli. it stays in context every turn until you exit the mode. plain enter attaches it to one message only.
-
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) works extremely well with cursor's `/loop` command. you can make cursor work for many hours without sacrificing rigor.
-
-## skills
-
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) runs most of these for you when a step needs them (`why`, `architect`, `arena`, `swarm`, `interrogate`, `unslop`, `no-comments`, `technical-writing`, `tdd`, and the principles). the table below is for when you want one directly:
-
-```
-/how do we cancel runs? do we have an n+1 when we look up every run to cancel?
-```
-
-```
-/interrogate review this pr.
-```
+`poteto-mode` runs most of these for you. Use one directly when you want just that step, for example `/superpoteto:interrogate review this pr.`
 
 <details>
-<summary>all skills</summary>
+<summary>All skills</summary>
 
 | skill | use it when |
 |---|---|
@@ -162,72 +142,19 @@ to keep [`/poteto-mode`](./skills/poteto-mode/SKILL.md) on across turns, pick it
 
 </details>
 
+## Subagents
 
+`poteto-mode` runs in the chat that receives it. That chat owns the playbook, the todo list and every subagent it starts.
 
-### examples
+- [`poteto-agent`](./agents/poteto-agent.md) is the wrapper for delegates. It reads `poteto-mode` in full before any work. Don't use it to run the playbook itself.
+- [Comment Sicko](./agents/comment-sicko.md) is a read-only comment reviewer. Run it through [`/superpoteto:no-comments`](./skills/no-comments/SKILL.md).
 
-mostly i type [`/poteto-mode`](./skills/poteto-mode/SKILL.md) at the start of a task and let it route to a playbook. the other skills fire as the steps need them. a few i reach for directly.
+## Principles
 
-
-<details>
-<summary>all the examples</summary>
-
-```
-bug fix:           /poteto-mode this pr has a subtle bug where the scroll drifts every 750ms even
-                   when idle. repro first, then fix and verify.
-perf:              /poteto-mode a big list takes a second or two to load even though we virtualize.
-                   run a cpu trace and tell me why.
-feature:           /poteto-mode build a small feature behind a feature flag. verify it really works.
-prototype:         /poteto-mode build two prototypes of the markdown renderer so we can compare.
-                   spawn an agent for each.
-multi-phase:       /poteto-mode open source these skills as a plugin. nothing internal leaks, work
-                   in a temp dir, show me the dependency graph first.
-overnight run:     /poteto-mode i'm going to bed. land the stack even if ci flakes. i want
-                   everything merged by morning.
-babysit:           /poteto-mode check on pr 123. anything outstanding?
-visual parity:     /poteto-mode the row spacing is too tall when this flag is on. the second image
-                   is correct. repro and fix until it matches.
-figure it out:     /poteto-mode i'm stepping away. migrate every caller from the synchronous store
-                   to the new async one, keeping behavior identical. i want to trust it was done
-                   right when i'm back.
-how:               /how do we cancel runs? do we have an n+1 when we look up every run to cancel?
-why:               /why is this feature flag not on yet?
-architect:         design this instrumentation to be high signal with no false positives. /architect
-                   this first.
-arena:             /arena take my prompt to the arena verbatim. i want to compare their proposals
-                   with yours.
-swarm:             /swarm check every package under packages/ against its check.sh. one worker per
-                   package. one report.
-interrogate:       /interrogate review this pr.
-tdd:               /tdd implement
-unslop:            can we unslop and tighten the new changes?
-reflect:           /reflect that took too long. capture what we learned so the next run doesn't
-                   repeat it.
-correct:           /correct
-no-prose:          /no-prose
-show-me-your-work: /show-me-your-work keep a decision trail i can review when i'm back.
-automate-me:       /automate-me
-help:              /poteto-help which skill should i use to review this branch?
-```
-
-</details>
-
-## the `poteto-agent` and Comment Sicko subagents
-
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) runs in the chat that receives it. that chat owns the playbook, the todo list, and every subagent spawn.
-
-pstack also ships [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md) as the wrapper for delegates spawned during a run. it reads `poteto-mode` in full, including its inline principles index, before doing any work. substituting `generalPurpose` skips that read and drifts. do not spawn `poteto-agent` to run the playbook itself.
-
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) and [`subagent_type: "poteto-agent"`](./agents/poteto-agent.md) route through the same wrapper.
-
-pstack also ships [Comment Sicko](./agents/comment-sicko.md), a read-only comment reviewer available as `subagent_type: "comment-sicko"`. usually invoke it through [`/no-comments`](./skills/no-comments/SKILL.md), not directly.
-
-## principles
-
-twenty-four short skills, one principle each. `poteto-mode` indexes them inline and reads that index at task start. the standalone files are there so other skills can reference a principle by name, and so the index can point at the full rule for each.
+24 short skills, one principle each. `poteto-mode` indexes them inline, and other skills refer to them by name.
 
 <details>
-<summary>all twenty-four principles</summary>
+<summary>All 24 principles</summary>
 
 | principle | group | rule |
 |---|---|---|
@@ -258,36 +185,15 @@ twenty-four short skills, one principle each. `poteto-mode` indexes them inline 
 
 </details>
 
-## not shipped here
+## Not included
 
-a few things `poteto-mode` references but doesn't bundle:
+- `/deslop`, `control-cli` and `control-ui` ship in pstack's companion `cursor-team-kit` plugin, which SuperPoteto doesn't include.
+- The [benny automation pack](./automations/benny/) runs on Cursor Automations, so it doesn't work in Claude Code.
 
-- `/deslop` and the `deslop` skill ship in the `cursor-team-kit` plugin.
-- `control-cli` (for CLIs and TUIs) and `control-ui` (for browser, Electron, web) ship in `cursor-team-kit` too.
-- `/create-skill` is a cursor built-in. cursor also ships a built-in `/autopilot` that watches a pr. inside `poteto-mode`, pr-status requests go to the [babysit playbook](./skills/poteto-mode/playbooks/babysit.md) instead.
+## Staying in sync with pstack
 
-install `cursor-team-kit` alongside pstack if you want the full set.
+[`UPSTREAM`](./UPSTREAM) holds the `cursor/plugins` commit that SuperPoteto last synced from. Upstream changes are ported by hand and the evals are rerun after each sync. The steps are in [`docs/superpoteto/upstream-sync.md`](./docs/superpoteto/upstream-sync.md).
 
-## why are there no planning skills?
+## Credits and license
 
-cursor already has a great plan mode which works great with pstack. but personally, i don't believe in planning. the best spec is code. if you do want to make a plan, [`/poteto-mode`](./skills/poteto-mode/SKILL.md) covers it, but it's not a default. 
-
-## make it yours
-
-`poteto-mode` is my style. you may not want exactly that.
-
-type [`/automate-me`](./skills/automate-me/SKILL.md). it mines your recent transcripts, drafts a `<your-name>-mode` skill from how you've actually worked, and routes through pstack underneath. you keep pstack as the base and end up with your own routing skill alongside `poteto-mode`.
-
-models are configurable too. type [`/setup-pstack`](./skills/setup-pstack/SKILL.md). it detects the models you have access to and writes a small always-applied rule mapping each role (code, judgment, the review panels) to a model. every skill reads it and falls back to sensible defaults when the rule is absent, so you override only what you want.
-
-when a default changes, a rule written before the change still pins the old default until you run `/setup-pstack` again. that run replaces the old defaults it recognizes and keeps any other role whose model differs from the default. to drop a pin it does not recognize, delete that role's line or the file first.
-
-## automations
-
-pstack also ships a dormant [benny automation pack](./automations/benny/). benny triages slack issue reports, then reproduces and fixes confirmed bugs with real ui evidence. its files are not registered as slash skills.
-
-to set it up, point cursor at [`FOR_AGENTS.md`](./automations/benny/FOR_AGENTS.md). setup copies the pack into the target repository at `.cursor/automations/benny/`, enables pstack there for shared skills, and keeps user configuration outside the copied pack. benny runs on cursor automations, so it is cursor-only.
-
-## license
-
-MIT
+pstack is by [poteto](https://x.com/poteto) and its contributors. SuperPoteto's history starts from pstack's, so their commits keep their authors. MIT, see [LICENSE](./LICENSE).
