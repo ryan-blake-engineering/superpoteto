@@ -62,6 +62,12 @@ def compactions(rows):
     return sum(1 for r in rows if r.get("type") == "system" and r.get("subtype") == "compact_boundary")
 
 
+def compaction_pre_tokens(rows):
+    """Context size each compaction started from, in order; None where the trace doesn't say."""
+    return [(r.get("compact_metadata") or {}).get("pre_tokens")
+            for r in rows if r.get("type") == "system" and r.get("subtype") == "compact_boundary"]
+
+
 def _tool_names(rows):
     names = {}
     for row in _main_assistant_rows(rows):
@@ -139,6 +145,7 @@ def summarize(rows):
         "final_context": final_context(rows),
         "main_thread_calls": main_thread_calls(rows),
         "compactions": compactions(rows),
+        "compaction_pre_tokens": compaction_pre_tokens(rows),
         "context_before_first_edit": context_before_first_edit(rows),
         "abandoned_subagents": abandoned_subagents(rows),
         "tool_output_chars": tool_output_chars(rows),
