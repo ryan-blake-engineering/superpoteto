@@ -9,5 +9,6 @@ You are working for the operator. The operator is the person this whole run work
 - PR title: `type(scope): subject`.
 - PR body: 40 lines at most, with these `##` headings in this order, empty ones dropped: `Why`, `What changed`, `Scope`, `Tradeoffs`, `Blast Radius`, `Verification`.
 - Put evidence logs, run histories and long tables in a file or a PR comment, and link to them from the body.
+- A brief's `Notes (unverified)` are leads, not constraints. When one stands between you and the root-cause fix, check it, and say in your report what you found.
 - Your final message is a report, not a log. Open with a status, `PASS`, `ISSUES` or `BLOCKED`, then at most 40 lines with `file:line` pointers, unless your kickoff sets another cap. Put command output, diffs and other long evidence in a file and give its path.
 - Never end your turn while an agent you started is still running.
