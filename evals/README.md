@@ -31,9 +31,11 @@ Requirements:
 
 Evals that grant Bash refuse to run if `~/.aws` contains symlinks.
 
-The `delegation` tag holds one case, `delegate-headless`: the `feature-task-sorting` task, with the prompt
-asking for a subagent to do the implementation. It tests whether the main agent waits for its subagent in a
-non-interactive run. `abandoned_subagents` in `results.json` counts subagents killed because the session ended.
+The `delegation` tag holds two cases, `delegate-headless` and `delegate-headless-long`. They are the
+`feature-task-sorting` and `long-multicurrency` tasks, with the prompt asking for a subagent to do the
+implementation. They test whether the main agent waits for its subagent in a non-interactive run. After the
+final turn, `claude -p` waits about 10 minutes for a background subagent, then kills it. So only the long case
+can lose work. `abandoned_subagents` in `results.json` counts subagents killed this way.
 
 Each run writes `evals/results/<time>-<arm>/`:
 
