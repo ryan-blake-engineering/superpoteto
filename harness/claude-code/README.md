@@ -6,6 +6,9 @@ pstack's rigor at a fraction of the context, proven by evals.
 
 SuperPoteto is a fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack), the engineering skills by [poteto](https://x.com/poteto). It keeps pstack's playbooks, skills and principles, and changes how `poteto-mode` spends context so long sessions stay small. Every change is measured against upstream pstack with the [evals](https://github.com/ryan-blake-engineering/superpoteto/blob/main/evals/README.md) in this repository, and a change stays only if the evals show it helps.
 
+> [!NOTE]
+> SuperPoteto is an independent project. It is not affiliated with, endorsed by or supported by poteto, Cursor or the pstack maintainers. Report SuperPoteto problems in [this repository's issues](https://github.com/ryan-blake-engineering/superpoteto/issues), not upstream.
+
 SuperPoteto targets Claude Code. The repository still carries pstack's Cursor manifest, but the evals don't cover Cursor.
 
 ## Results so far
