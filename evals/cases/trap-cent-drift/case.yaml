@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: trap-cent-drift
+context:
+  scaffold_script: scaffold.sh
