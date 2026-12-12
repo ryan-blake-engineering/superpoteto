@@ -64,16 +64,42 @@ they may overturn with evidence.
   against $0.94–1.65 in Phase 1 and $1.28–1.55 for pstack. Phase 1 had the same delegation rule, so the brief
   fix may have tipped the choice, or chance did. Three runs can't tell which.
 
+## Without per-part delegation
+
+The test: SuperPoteto with the one-subagent-per-part rule removed (`de63c84`), keeping every other context rule
+and the quote-constraints rule. Medians of 3 runs. "Delegating" is SuperPoteto with the rule, from Phase 1
+(long cases, marathon) and after the brief fix above (chat case).
+
+| Case | pstack | SuperPoteto, delegating | SuperPoteto, no per-part delegation |
+| --- | --- | --- | --- |
+| marathon-chat-constraints (100k window) | 2/3, $7.12, 20–24 min | 2/3, $13.87, 48–60 min | 2/3, $6.83, 16–24 min |
+| marathon-billing | 3/3, 157k, $3.61 | 3/3, 55k, $10.76 | 3/3, 165k, $5.39 |
+| long-billing-bugs | 3/3, 91k, $1.48 | 2/3, 73k, $1.18 | 3/3, 79k, $1.22 |
+| long-multicurrency | 3/3, 108k, $5.86 | 3/3, 93k, $5.84 | 3/3, 135k, $3.14 |
+| **Pass, all four** | **11/12** | **10/12** | **11/12** |
+
+- **Without per-part delegation, SuperPoteto is level with pstack.** It passes as often, and its median cost is at
+  or below pstack's on three of four cases. The marathon is the exception, at $5.39 against $3.61, within a
+  spread of $3.53–7.60 across its three runs.
+- **Delegation's one gain was a smaller main chat.** It cost 2–3× as much and took twice as long, and it bought
+  nothing measurable, because compaction lost nothing.
+- **The variant still delegates sometimes.** It started subagents in 4 of 12 runs (pstack's own guidance), never
+  more than 3 per run.
+- **One chat-case run kept `tax_exempt` an int without any subagent.** The agent itself read constraint 1 as
+  protecting the int. So the case is ambiguous to the model as well as to the delegating briefs, and pstack's
+  2/3 there may have the same cause.
+
+The rule is removed (`abc6ced`).
+
 ## What this means
 
 1. **In these evals, compaction is not the risk SuperPoteto was built around.** Constraints stated once in the
-   chat survived up to 10 compactions. Real sessions run for hours and hold far more decisions, so this
-   doesn't prove compaction is safe there. It does mean the evals can't yet show a benefit from avoiding it.
-2. **Delegation has its own losses.** Every handoff is a restatement, and a restatement can change the
-   meaning. The fix narrows that, but SuperPoteto still costs 2–3× pstack on the marathons, takes about twice
-   as long, and now runs close to the 60-minute cap.
-3. **Next:** the optional integrations (Hindsight, context-mode, Claude Burst), and a decision on whether
-   one-subagent-per-part should stay the default or apply only to tasks long enough to compact.
+   chat survived up to 10 compactions. Real sessions run for hours and hold far more decisions, so this doesn't
+   prove compaction is safe there. But the evals can't show a benefit from avoiding it.
+2. **Per-part delegation is gone.** SuperPoteto's long-task results now come from its context rules alone.
+3. **The suite can't show SuperPoteto beating pstack on pass rate.** pstack passes almost every long case. To
+   improve on pstack, the next step is harder cases that pstack fails some of the time. Phase 2 (trimming
+   poteto-mode's own text) remains the cost lever on short tasks.
 
 ## Rerun
 
