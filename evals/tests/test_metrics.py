@@ -83,6 +83,13 @@ class CompactionsTest(unittest.TestCase):
                 {"type": "system", "subtype": "compact_boundary"}]
         self.assertEqual(metrics.compactions(rows), 2)
 
+    def test_records_the_context_size_each_compaction_started_from(self):
+        rows = [{"type": "system", "subtype": "compact_boundary", "compact_metadata": {"trigger": "auto", "pre_tokens": 61000}},
+                {"type": "system", "subtype": "compact_boundary"},
+                {"type": "system", "subtype": "compact_boundary", "compact_metadata": {"trigger": "auto", "pre_tokens": 58000}}]
+        self.assertEqual(metrics.compaction_pre_tokens(rows), [61000, None, 58000])
+        self.assertIn("compaction_pre_tokens", metrics.summarize(rows))
+
 
 class ToolOutputTest(unittest.TestCase):
     def test_sums_main_thread_tool_output_by_tool(self):

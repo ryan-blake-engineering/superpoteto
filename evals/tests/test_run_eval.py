@@ -44,5 +44,39 @@ class UpstreamRefTest(unittest.TestCase):
             run_eval.parse_args(["--arm", "superpoteto", "--max-cost-usd", "1", "--upstream-ref", "patch"])
 
 
+def parse(*extra):
+    return run_eval.parse_args(["--arm", "pstack", "--max-cost-usd", "1", *extra])
+
+
+def rejects(*extra):
+    with contextlib.redirect_stderr(io.StringIO()):
+        try:
+            parse(*extra)
+        except SystemExit:
+            return True
+    return False
+
+
+class CompactionSettingsTest(unittest.TestCase):
+    def test_no_settings_leave_claude_codes_defaults_alone(self):
+        self.assertEqual(run_eval.compaction_env(parse()), {})
+
+    def test_the_window_and_percentage_become_claude_code_env_vars(self):
+        env = run_eval.compaction_env(parse("--compact-window", "100000", "--compact-pct", "50"))
+        self.assertEqual(env, {"CLAUDE_CODE_AUTO_COMPACT_WINDOW": "100000", "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "50"})
+
+    def test_a_window_below_claude_codes_minimum_is_refused_instead_of_silently_raised(self):
+        self.assertTrue(rejects("--compact-window", "99999"))
+        self.assertFalse(rejects("--compact-window", "100000"))
+
+    def test_the_percentage_must_be_between_1_and_100(self):
+        self.assertTrue(rejects("--compact-pct", "0"))
+        self.assertTrue(rejects("--compact-pct", "101"))
+        self.assertFalse(rejects("--compact-pct", "100"))
+
+    def test_the_settings_are_recorded_with_the_run(self):
+        self.assertEqual(run_eval.compaction_settings(parse("--compact-pct", "40")), {"window": None, "pct": 40})
+
+
 if __name__ == "__main__":
     unittest.main()

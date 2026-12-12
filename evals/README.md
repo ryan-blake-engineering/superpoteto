@@ -45,6 +45,24 @@ Each run writes `evals/results/<time>-<arm>/`:
 
 Nothing under `evals/results/` is committed, because it holds paths from your machine.
 
+## Forcing compaction
+
+No case reaches Claude Code's default auto-compact point (about 400k tokens for `claude -p` on a 1M model). To
+test what compaction loses, move that point down:
+
+```sh
+python3 evals/run_eval.py --arm superpoteto --tag compaction --compact-window 100000 --compact-pct 50 --max-cost-usd 40
+```
+
+`--compact-window` sets `CLAUDE_CODE_AUTO_COMPACT_WINDOW`. Claude Code raises anything below 100,000 to 100,000, so
+the runner refuses smaller values instead of recording a setting that wasn't used. `--compact-pct` sets
+`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`, the percentage of the window at which compaction starts. Both reach the agent
+through `claude plugin eval`'s environment, and `results.json` records them under `compaction`.
+
+The `compaction` tag holds `marathon-chat-constraints`. It is `marathon-billing` with the six constraints moved
+out of `TASKS.md` and into the prompt, so after a compaction the only copy is whatever the summary kept. The
+hidden check is the same, so a constraint lost in compaction shows up as a failed `constraint` line.
+
 ## Baselines and comparisons
 
 ```sh
@@ -77,6 +95,7 @@ subagent calls are excluded.
 - `final_context`: the size of the prompt on the last call.
 - `main_thread_calls`: the number of model calls on the main thread.
 - `compactions`: how many times the conversation was compacted.
+- `compaction_pre_tokens`: the context size each compaction started from.
 - `context_before_first_edit`: the size of the prompt when the agent first edits a file with Edit, Write or
   NotebookEdit. For resume tasks, this shows what it cost to get back up to speed. Edits made through Bash are
   not counted.

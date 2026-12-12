@@ -32,6 +32,10 @@ DEFAULT_MODEL = "claude-opus-5-5"
 GRANTED_TOOLS = ("Bash", "Write", "Edit")
 CHECK_TIMEOUT_SECONDS = 300
 CHECK_TAIL_LINES = 40
+# Claude Code raises a smaller auto-compact window to this, so a smaller value would be recorded but not used.
+MIN_COMPACT_WINDOW = 100_000
+COMPACT_WINDOW_ENV = "CLAUDE_CODE_AUTO_COMPACT_WINDOW"
+COMPACT_PCT_ENV = "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"
 
 
 def parse_args(argv):
@@ -48,7 +52,15 @@ def parse_args(argv):
     parser.add_argument("--upstream", type=pathlib.Path, help="cursor/plugins clone (default: ../upstream/cursor-plugins beside the main checkout)")
     parser.add_argument("--upstream-ref", help="pstack arm only: stage this commit or branch of the clone instead of the UPSTREAM pin, "
                                                "to measure a proposed upstream change")
+    parser.add_argument("--compact-window", type=int, metavar="TOKENS",
+                        help=f"auto-compact window in tokens, at least {MIN_COMPACT_WINDOW:,} (default: Claude Code's)")
+    parser.add_argument("--compact-pct", type=int, metavar="PCT",
+                        help="compact at this percentage of the window, 1 to 100 (default: Claude Code's)")
     args = parser.parse_args(argv)
+    if args.compact_window is not None and args.compact_window < MIN_COMPACT_WINDOW:
+        parser.error(f"--compact-window must be at least {MIN_COMPACT_WINDOW}; Claude Code raises smaller values")
+    if args.compact_pct is not None and not 1 <= args.compact_pct <= 100:
+        parser.error("--compact-pct must be between 1 and 100")
     if not args.rescore and (not args.arm or args.max_cost_usd is None):
         parser.error("--arm and --max-cost-usd are required unless --rescore is given")
     if args.upstream_ref and args.arm != "pstack":
@@ -85,14 +97,28 @@ def plugin_tree(arm, workdir, upstream, sha):
     return workdir / "upstream" / "harness" / "pstack" / "claude-code"
 
 
-def sandbox_env(stage):
+def compaction_settings(args):
+    return {"window": args.compact_window, "pct": args.compact_pct}
+
+
+def compaction_env(args):
+    """Environment variables that move Claude Code's auto-compact point, for the settings given."""
+    env = {}
+    if args.compact_window is not None:
+        env[COMPACT_WINDOW_ENV] = str(args.compact_window)
+    if args.compact_pct is not None:
+        env[COMPACT_PCT_ENV] = str(args.compact_pct)
+    return env
+
+
+def sandbox_env(stage, extra):
     """Environment for `claude plugin eval`, with a working git first on the sandbox's PATH."""
     git = staging.standalone_git()
     if git is None:
         print("warning: no Homebrew git found; agents will not be able to commit (brew install git)", file=sys.stderr)
-        return None
+        return {**os.environ, **extra}
     bin_dir = staging.add_git_shim(stage, git)
-    return {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}"}
+    return {**os.environ, **extra, "PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}"}
 
 
 def run_plugin_eval(stage, args, raw):
@@ -105,7 +131,7 @@ def run_plugin_eval(stage, args, raw):
     if args.tag:
         cmd += ["--tag", args.tag]
     with open(raw / "stdout.txt", "w") as out, open(raw / "stderr.txt", "w") as err:
-        return subprocess.run(cmd, cwd=stage, stdout=out, stderr=err, env=sandbox_env(stage)).returncode
+        return subprocess.run(cmd, cwd=stage, stdout=out, stderr=err, env=sandbox_env(stage, compaction_env(args))).returncode
 
 
 def run_check(case, workspace):
@@ -195,7 +221,7 @@ def main(argv):
     record = {
         "arm": args.arm, "model": args.model, "claude_version": data.get("claudeVersion"),
         "superpoteto_commit": git("rev-parse", "HEAD"), "upstream_commit": sha,
-        "started_at": data.get("startedAt"), "eval_exit_code": code, "partial": data.get("partial"),
+        "compaction": compaction_settings(args), "started_at": data.get("startedAt"), "eval_exit_code": code, "partial": data.get("partial"),
         "summary": results.aggregate(rows), "runs": rows,
     }
     (out / "results.json").write_text(json.dumps(record, indent=1) + "\n")
