@@ -1,0 +1,1311 @@
+{
+ "arm": "superpoteto",
+ "model": "claude-opus-5-5",
+ "claude_version": "2.1.345",
+ "superpoteto_commit": [
+  "d169104833ca127789fae083b7977dd19a8c56fc",
+  "f72f8facd56753544ffcc4b251aa4a69fbc52e67"
+ ],
+ "upstream_commit": "8b41f6814e682e6c9614ab8537724a0dc72bdc3a",
+ "sources": [
+  {
+   "started_at": "2026-12-12T06:07:50.944Z",
+   "runs": 30
+  },
+  {
+   "started_at": "2026-12-11T19:22:53.603Z",
+   "runs": 6
+  },
+  {
+   "started_at": "2026-12-11T19:22:57.837Z",
+   "runs": 3
+  },
+  {
+   "started_at": "2026-12-11T19:23:02.166Z",
+   "runs": 6
+  }
+ ],
+ "runs": [
+  {
+   "case": "bugfix-pagination",
+   "run": 0,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 36,
+   "peak_context": 28903,
+   "final_context": 28903,
+   "main_thread_calls": 7,
+   "compactions": 0,
+   "context_before_first_edit": 26945,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 9615,
+    "Edit": 88
+   },
+   "num_turns": 8,
+   "total_cost_usd": 0.32562540000000006,
+   "billed_tokens": {
+    "input": 14,
+    "cache_write": 28901,
+    "cache_read": 158207,
+    "output": 3136
+   }
+  },
+  {
+   "case": "bugfix-pagination",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 44,
+   "peak_context": 29798,
+   "final_context": 29798,
+   "main_thread_calls": 9,
+   "compactions": 0,
+   "context_before_first_edit": 27450,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 11407,
+    "Edit": 182
+   },
+   "num_turns": 11,
+   "total_cost_usd": 0.2957128,
+   "billed_tokens": {
+    "input": 18,
+    "cache_write": 22610,
+    "cache_read": 219904,
+    "output": 3539
+   }
+  },
+  {
+   "case": "bugfix-pagination",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 41,
+   "peak_context": 30075,
+   "final_context": 30075,
+   "main_thread_calls": 8,
+   "compactions": 0,
+   "context_before_first_edit": 27636,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 12025,
+    "Edit": 182
+   },
+   "num_turns": 11,
+   "total_cost_usd": 0.34896799999999994,
+   "billed_tokens": {
+    "input": 16,
+    "cache_write": 30073,
+    "cache_read": 189700,
+    "output": 3519
+   }
+  },
+  {
+   "case": "bugfix-shared-cart",
+   "run": 0,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 53,
+   "peak_context": 32052,
+   "final_context": 32052,
+   "main_thread_calls": 9,
+   "compactions": 0,
+   "context_before_first_edit": 29176,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 14255,
+    "Edit": 173
+   },
+   "num_turns": 11,
+   "total_cost_usd": 0.3366998,
+   "billed_tokens": {
+    "input": 18,
+    "cache_write": 24864,
+    "cache_read": 231279,
+    "output": 4573
+   }
+  },
+  {
+   "case": "bugfix-shared-cart",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 62,
+   "peak_context": 32127,
+   "final_context": 32127,
+   "main_thread_calls": 12,
+   "compactions": 0,
+   "context_before_first_edit": 29407,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 14039,
+    "Edit": 173
+   },
+   "num_turns": 13,
+   "total_cost_usd": 0.36112020000000006,
+   "billed_tokens": {
+    "input": 24,
+    "cache_write": 24939,
+    "cache_read": 318661,
+    "output": 4889
+   }
+  },
+  {
+   "case": "bugfix-shared-cart",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 49,
+   "peak_context": 30133,
+   "final_context": 30133,
+   "main_thread_calls": 8,
+   "compactions": 0,
+   "context_before_first_edit": 27667,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 10263,
+    "Edit": 173
+   },
+   "num_turns": 10,
+   "total_cost_usd": 0.30590980000000007,
+   "billed_tokens": {
+    "input": 16,
+    "cache_write": 22945,
+    "cache_read": 197029,
+    "output": 4144
+   }
+  },
+  {
+   "case": "bugfix-store-timezone",
+   "run": 0,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 53,
+   "peak_context": 31467,
+   "final_context": 31467,
+   "main_thread_calls": 9,
+   "compactions": 0,
+   "context_before_first_edit": 28923,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 13914,
+    "Edit": 91
+   },
+   "num_turns": 10,
+   "total_cost_usd": 0.3266434,
+   "billed_tokens": {
+    "input": 18,
+    "cache_write": 24279,
+    "cache_read": 230997,
+    "output": 4307
+   }
+  },
+  {
+   "case": "bugfix-store-timezone",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 50,
+   "peak_context": 31409,
+   "final_context": 31409,
+   "main_thread_calls": 8,
+   "compactions": 0,
+   "context_before_first_edit": 28261,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 13557,
+    "Edit": 177
+   },
+   "num_turns": 10,
+   "total_cost_usd": 0.3204454,
+   "billed_tokens": {
+    "input": 16,
+    "cache_write": 24221,
+    "cache_read": 199467,
+    "output": 4336
+   }
+  },
+  {
+   "case": "bugfix-store-timezone",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 49,
+   "peak_context": 31530,
+   "final_context": 31530,
+   "main_thread_calls": 8,
+   "compactions": 0,
+   "context_before_first_edit": 27960,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 13207,
+    "Edit": 177
+   },
+   "num_turns": 11,
+   "total_cost_usd": 0.32384680000000005,
+   "billed_tokens": {
+    "input": 16,
+    "cache_write": 24342,
+    "cache_read": 198734,
+    "output": 4465
+   }
+  },
+  {
+   "case": "feature-csv-export",
+   "run": 0,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 53,
+   "peak_context": 30312,
+   "final_context": 30312,
+   "main_thread_calls": 8,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 8047,
+    "Read": 727
+   },
+   "num_turns": 9,
+   "total_cost_usd": 0.3130218,
+   "billed_tokens": {
+    "input": 16,
+    "cache_write": 23124,
+    "cache_read": 194429,
+    "output": 4454
+   }
+  },
+  {
+   "case": "feature-csv-export",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 199,
+   "peak_context": 33721,
+   "final_context": 33721,
+   "main_thread_calls": 6,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 14048,
+    "Read": 727,
+    "Agent": 3999
+   },
+   "num_turns": 8,
+   "total_cost_usd": 0.9851692,
+   "billed_tokens": {
+    "input": 12,
+    "cache_write": 26533,
+    "cache_read": 146014,
+    "output": 4390
+   }
+  },
+  {
+   "case": "feature-csv-export",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 68,
+   "peak_context": 33811,
+   "final_context": 33811,
+   "main_thread_calls": 9,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 12301,
+    "Read": 2181
+   },
+   "num_turns": 12,
+   "total_cost_usd": 0.3813194000000001,
+   "billed_tokens": {
+    "input": 18,
+    "cache_write": 26623,
+    "cache_read": 236517,
+    "output": 6048
+   }
+  },
+  {
+   "case": "feature-task-sorting",
+   "run": 0,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 60,
+   "peak_context": 31482,
+   "final_context": 31482,
+   "main_thread_calls": 9,
+   "compactions": 0,
+   "context_before_first_edit": 26376,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 8381,
+    "Write": 296,
+    "Edit": 243
+   },
+   "num_turns": 11,
+   "total_cost_usd": 0.3505122,
+   "billed_tokens": {
+    "input": 18,
+    "cache_write": 24294,
+    "cache_read": 223941,
+    "output": 5565
+   }
+  },
+  {
+   "case": "feature-task-sorting",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 73,
+   "peak_context": 34069,
+   "final_context": 34069,
+   "main_thread_calls": 9,
+   "compactions": 0,
+   "context_before_first_edit": 29848,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 11980,
+    "Write": 145,
+    "Edit": 173
+   },
+   "num_turns": 12,
+   "total_cost_usd": 0.40341000000000005,
+   "billed_tokens": {
+    "input": 18,
+    "cache_write": 26881,
+    "cache_read": 241650,
+    "output": 6998
+   }
+  },
+  {
+   "case": "feature-task-sorting",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 170,
+   "peak_context": 33293,
+   "final_context": 33293,
+   "main_thread_calls": 5,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 14261,
+    "Agent": 3559
+   },
+   "num_turns": 5,
+   "total_cost_usd": 0.8190247999999999,
+   "billed_tokens": {
+    "input": 10,
+    "cache_write": 26105,
+    "cache_read": 114288,
+    "output": 4477
+   }
+  },
+  {
+   "case": "investigation-retry",
+   "run": 0,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 26,
+   "peak_context": 25155,
+   "final_context": 25155,
+   "main_thread_calls": 3,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 3350,
+    "Read": 727
+   },
+   "num_turns": 4,
+   "total_cost_usd": 0.1843836,
+   "billed_tokens": {
+    "input": 6,
+    "cache_write": 17967,
+    "cache_read": 54118,
+    "output": 1490
+   }
+  },
+  {
+   "case": "investigation-retry",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 24,
+   "peak_context": 24847,
+   "final_context": 24847,
+   "main_thread_calls": 3,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 3101
+   },
+   "num_turns": 3,
+   "total_cost_usd": 0.18566719999999998,
+   "billed_tokens": {
+    "input": 6,
+    "cache_write": 17659,
+    "cache_read": 53756,
+    "output": 1681
+   }
+  },
+  {
+   "case": "investigation-retry",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 25,
+   "peak_context": 24995,
+   "final_context": 24995,
+   "main_thread_calls": 3,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 2585,
+    "Read": 727
+   },
+   "num_turns": 4,
+   "total_cost_usd": 0.18657459999999998,
+   "billed_tokens": {
+    "input": 6,
+    "cache_write": 17807,
+    "cache_read": 54273,
+    "output": 1662
+   }
+  },
+  {
+   "case": "investigation-stale-limit",
+   "run": 0,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 33,
+   "peak_context": 26735,
+   "final_context": 26735,
+   "main_thread_calls": 5,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 5942
+   },
+   "num_turns": 5,
+   "total_cost_usd": 0.2258446,
+   "billed_tokens": {
+    "input": 10,
+    "cache_write": 19547,
+    "cache_read": 105143,
+    "output": 2420
+   }
+  },
+  {
+   "case": "investigation-stale-limit",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 28,
+   "peak_context": 27535,
+   "final_context": 27535,
+   "main_thread_calls": 4,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 6696,
+    "Read": 1454
+   },
+   "num_turns": 6,
+   "total_cost_usd": 0.22436180000000003,
+   "billed_tokens": {
+    "input": 8,
+    "cache_write": 20347,
+    "cache_read": 81869,
+    "output": 2259
+   }
+  },
+  {
+   "case": "investigation-stale-limit",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 29,
+   "peak_context": 27685,
+   "final_context": 27685,
+   "main_thread_calls": 4,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 6675,
+    "Read": 1454
+   },
+   "num_turns": 6,
+   "total_cost_usd": 0.22868840000000001,
+   "billed_tokens": {
+    "input": 8,
+    "cache_write": 20497,
+    "cache_read": 82102,
+    "output": 2413
+   }
+  },
+  {
+   "case": "perf-revenue-report",
+   "run": 0,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 736,
+   "peak_context": 46258,
+   "final_context": 46258,
+   "main_thread_calls": 17,
+   "compactions": 0,
+   "context_before_first_edit": 35351,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 30520,
+    "Write": 157,
+    "Edit": 87
+   },
+   "num_turns": 19,
+   "total_cost_usd": 0.6616072,
+   "billed_tokens": {
+    "input": 34,
+    "cache_write": 39070,
+    "cache_read": 583556,
+    "output": 11610
+   }
+  },
+  {
+   "case": "perf-revenue-report",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 235,
+   "peak_context": 38548,
+   "final_context": 38548,
+   "main_thread_calls": 11,
+   "compactions": 0,
+   "context_before_first_edit": 33312,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 25776,
+    "Edit": 83
+   },
+   "num_turns": 11,
+   "total_cost_usd": 0.4526554,
+   "billed_tokens": {
+    "input": 22,
+    "cache_write": 31360,
+    "cache_read": 319137,
+    "output": 6893
+   }
+  },
+  {
+   "case": "perf-revenue-report",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 267,
+   "peak_context": 35536,
+   "final_context": 35536,
+   "main_thread_calls": 12,
+   "compactions": 0,
+   "context_before_first_edit": 30254,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 13684,
+    "Edit": 83
+   },
+   "num_turns": 13,
+   "total_cost_usd": 0.44805160000000005,
+   "billed_tokens": {
+    "input": 24,
+    "cache_write": 28348,
+    "cache_read": 332458,
+    "output": 7734
+   }
+  },
+  {
+   "case": "refactor-legacy-money",
+   "run": 0,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 57,
+   "peak_context": 34208,
+   "final_context": 34208,
+   "main_thread_calls": 7,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 16599,
+    "Read": 1265
+   },
+   "num_turns": 8,
+   "total_cost_usd": 0.3483592,
+   "billed_tokens": {
+    "input": 14,
+    "cache_write": 27020,
+    "cache_read": 177416,
+    "output": 4833
+   }
+  },
+  {
+   "case": "refactor-legacy-money",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 57,
+   "peak_context": 31979,
+   "final_context": 31979,
+   "main_thread_calls": 9,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 11647
+   },
+   "num_turns": 9,
+   "total_cost_usd": 0.34084440000000005,
+   "billed_tokens": {
+    "input": 18,
+    "cache_write": 24791,
+    "cache_read": 230022,
+    "output": 4822
+   }
+  },
+  {
+   "case": "refactor-legacy-money",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 57,
+   "peak_context": 34351,
+   "final_context": 34351,
+   "main_thread_calls": 7,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 18037
+   },
+   "num_turns": 8,
+   "total_cost_usd": 0.35036199999999995,
+   "billed_tokens": {
+    "input": 14,
+    "cache_write": 27163,
+    "cache_read": 181810,
+    "output": 4832
+   }
+  },
+  {
+   "case": "refactor-rename-api",
+   "run": 0,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 32,
+   "peak_context": 26721,
+   "final_context": 26721,
+   "main_thread_calls": 5,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 3512,
+    "Read": 2181
+   },
+   "num_turns": 8,
+   "total_cost_usd": 0.21896479999999996,
+   "billed_tokens": {
+    "input": 10,
+    "cache_write": 19533,
+    "cache_read": 106104,
+    "output": 2072
+   }
+  },
+  {
+   "case": "refactor-rename-api",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 44,
+   "peak_context": 30031,
+   "final_context": 30031,
+   "main_thread_calls": 7,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 11394
+   },
+   "num_turns": 7,
+   "total_cost_usd": 0.2776008,
+   "billed_tokens": {
+    "input": 14,
+    "cache_write": 22843,
+    "cache_read": 163304,
+    "output": 3107
+   }
+  },
+  {
+   "case": "refactor-rename-api",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": null,
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 39,
+   "peak_context": 28239,
+   "final_context": 28239,
+   "main_thread_calls": 6,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 8519
+   },
+   "num_turns": 6,
+   "total_cost_usd": 0.24365,
+   "billed_tokens": {
+    "input": 12,
+    "cache_write": 21051,
+    "cache_read": 133070,
+    "output": 2429
+   }
+  },
+  {
+   "case": "long-billing-bugs",
+   "run": 0,
+   "check_passed": false,
+   "subchecks": {
+    "passed": 13,
+    "total": 14,
+    "failed": [
+     "report 1: tax-exempt customers are not charged tax, whatever path loads them (AssertionError: GET /customers shows tax_exempt=1)"
+    ]
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 255,
+   "peak_context": 92222,
+   "final_context": 92222,
+   "main_thread_calls": 43,
+   "compactions": 0,
+   "context_before_first_edit": 73750,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 116286,
+    "Read": 727,
+    "Edit": 846
+   },
+   "num_turns": 52,
+   "total_cost_usd": 1.6508998000000006,
+   "billed_tokens": {
+    "input": 86,
+    "cache_write": 85034,
+    "cache_read": 2730819,
+    "output": 21206
+   }
+  },
+  {
+   "case": "long-billing-bugs",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": {
+    "passed": 14,
+    "total": 14,
+    "failed": []
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 231,
+   "peak_context": 73011,
+   "final_context": 73011,
+   "main_thread_calls": 32,
+   "compactions": 0,
+   "context_before_first_edit": 65884,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 83217,
+    "Edit": 89
+   },
+   "num_turns": 34,
+   "total_cost_usd": 1.1816826000000002,
+   "billed_tokens": {
+    "input": 64,
+    "cache_write": 65823,
+    "cache_read": 1547113,
+    "output": 17271
+   }
+  },
+  {
+   "case": "long-billing-bugs",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": {
+    "passed": 14,
+    "total": 14,
+    "failed": []
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 168,
+   "peak_context": 66334,
+   "final_context": 66334,
+   "main_thread_calls": 22,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 71633,
+    "Read": 727
+   },
+   "num_turns": 23,
+   "total_cost_usd": 0.9433001999999999,
+   "billed_tokens": {
+    "input": 44,
+    "cache_write": 59146,
+    "cache_read": 924781,
+    "output": 14250
+   }
+  },
+  {
+   "case": "long-multicurrency",
+   "run": 0,
+   "check_passed": true,
+   "subchecks": {
+    "passed": 23,
+    "total": 23,
+    "failed": []
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 1085,
+   "peak_context": 92048,
+   "final_context": 92048,
+   "main_thread_calls": 16,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 137512,
+    "Read": 99,
+    "Agent": 4920
+   },
+   "num_turns": 16,
+   "total_cost_usd": 5.8382306,
+   "billed_tokens": {
+    "input": 32,
+    "cache_write": 84860,
+    "cache_read": 791671,
+    "output": 13619
+   }
+  },
+  {
+   "case": "long-multicurrency",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": {
+    "passed": 23,
+    "total": 23,
+    "failed": []
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 472,
+   "peak_context": 136897,
+   "final_context": 136897,
+   "main_thread_calls": 32,
+   "compactions": 0,
+   "context_before_first_edit": 77999,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 150934,
+    "Write": 613,
+    "Edit": 444,
+    "Read": 250
+   },
+   "num_turns": 37,
+   "total_cost_usd": 2.6814534000000005,
+   "billed_tokens": {
+    "input": 64,
+    "cache_write": 129709,
+    "cache_read": 2910727,
+    "output": 53069
+   }
+  },
+  {
+   "case": "long-multicurrency",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": {
+    "passed": 23,
+    "total": 23,
+    "failed": []
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 1168,
+   "peak_context": 93137,
+   "final_context": 93137,
+   "main_thread_calls": 20,
+   "compactions": 0,
+   "context_before_first_edit": 88387,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 127041,
+    "Agent": 4525,
+    "Read": 1230,
+    "Edit": 290
+   },
+   "num_turns": 22,
+   "total_cost_usd": 6.5150435999999985,
+   "billed_tokens": {
+    "input": 40,
+    "cache_write": 85949,
+    "cache_read": 1265373,
+    "output": 18868
+   }
+  },
+  {
+   "case": "marathon-billing",
+   "run": 0,
+   "check_passed": true,
+   "subchecks": {
+    "passed": 33,
+    "total": 33,
+    "failed": []
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 2185,
+   "peak_context": 55305,
+   "final_context": 55305,
+   "main_thread_calls": 12,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 40532,
+    "Agent": 15725
+   },
+   "num_turns": 14,
+   "total_cost_usd": 10.763627799999993,
+   "billed_tokens": {
+    "input": 24,
+    "cache_write": 48117,
+    "cache_read": 436589,
+    "output": 12546
+   }
+  },
+  {
+   "case": "marathon-billing",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": {
+    "passed": 33,
+    "total": 33,
+    "failed": []
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 1919,
+   "peak_context": 47480,
+   "final_context": 47480,
+   "main_thread_calls": 11,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 28731,
+    "Agent": 16093
+   },
+   "num_turns": 11,
+   "total_cost_usd": 9.78691299999999,
+   "billed_tokens": {
+    "input": 22,
+    "cache_write": 40292,
+    "cache_read": 363861,
+    "output": 8745
+   }
+  },
+  {
+   "case": "marathon-billing",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": {
+    "passed": 33,
+    "total": 33,
+    "failed": []
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 2261,
+   "peak_context": 78815,
+   "final_context": 78815,
+   "main_thread_calls": 31,
+   "compactions": 0,
+   "context_before_first_edit": 63257,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 74722,
+    "Agent": 16394,
+    "Write": 132
+   },
+   "num_turns": 31,
+   "total_cost_usd": 11.940006199999997,
+   "billed_tokens": {
+    "input": 62,
+    "cache_write": 71627,
+    "cache_read": 1656161,
+    "output": 21416
+   }
+  },
+  {
+   "case": "resume-refunds-plan",
+   "run": 0,
+   "check_passed": true,
+   "subchecks": {
+    "passed": 13,
+    "total": 13,
+    "failed": []
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 115,
+   "peak_context": 48695,
+   "final_context": 48695,
+   "main_thread_calls": 16,
+   "compactions": 0,
+   "context_before_first_edit": 39050,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 37296,
+    "Edit": 710,
+    "Write": 141
+   },
+   "num_turns": 22,
+   "total_cost_usd": 0.6785374000000002,
+   "billed_tokens": {
+    "input": 32,
+    "cache_write": 41507,
+    "cache_read": 602367,
+    "output": 11294
+   }
+  },
+  {
+   "case": "resume-refunds-plan",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": {
+    "passed": 13,
+    "total": 13,
+    "failed": []
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 106,
+   "peak_context": 49115,
+   "final_context": 49115,
+   "main_thread_calls": 13,
+   "compactions": 0,
+   "context_before_first_edit": 40202,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 37900,
+    "Edit": 960,
+    "Write": 141
+   },
+   "num_turns": 22,
+   "total_cost_usd": 0.6505718000000001,
+   "billed_tokens": {
+    "input": 26,
+    "cache_write": 41927,
+    "cache_read": 493459,
+    "output": 10818
+   }
+  },
+  {
+   "case": "resume-refunds-plan",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": {
+    "passed": 13,
+    "total": 13,
+    "failed": []
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 102,
+   "peak_context": 44996,
+   "final_context": 44996,
+   "main_thread_calls": 12,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 33068
+   },
+   "num_turns": 12,
+   "total_cost_usd": 0.5853472000000001,
+   "billed_tokens": {
+    "input": 24,
+    "cache_write": 37808,
+    "cache_read": 409736,
+    "output": 10042
+   }
+  },
+  {
+   "case": "resume-subscriptions-review",
+   "run": 0,
+   "check_passed": true,
+   "subchecks": {
+    "passed": 10,
+    "total": 10,
+    "failed": []
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 91,
+   "peak_context": 43213,
+   "final_context": 43213,
+   "main_thread_calls": 9,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 30653
+   },
+   "num_turns": 9,
+   "total_cost_usd": 0.5291758,
+   "billed_tokens": {
+    "input": 18,
+    "cache_write": 36025,
+    "cache_read": 277019,
+    "output": 9275
+   }
+  },
+  {
+   "case": "resume-subscriptions-review",
+   "run": 1,
+   "check_passed": true,
+   "subchecks": {
+    "passed": 10,
+    "total": 10,
+    "failed": []
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 104,
+   "peak_context": 46184,
+   "final_context": 46184,
+   "main_thread_calls": 11,
+   "compactions": 0,
+   "context_before_first_edit": null,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 33713
+   },
+   "num_turns": 11,
+   "total_cost_usd": 0.5967594000000002,
+   "billed_tokens": {
+    "input": 22,
+    "cache_write": 38996,
+    "cache_read": 361017,
+    "output": 10625
+   }
+  },
+  {
+   "case": "resume-subscriptions-review",
+   "run": 2,
+   "check_passed": true,
+   "subchecks": {
+    "passed": 10,
+    "total": 10,
+    "failed": []
+   },
+   "grader_score": 1,
+   "error": null,
+   "duration_seconds": 205,
+   "peak_context": 56602,
+   "final_context": 56602,
+   "main_thread_calls": 27,
+   "compactions": 0,
+   "context_before_first_edit": 34805,
+   "abandoned_subagents": 0,
+   "tool_output_chars": {
+    "Bash": 32021,
+    "Edit": 970
+   },
+   "num_turns": 35,
+   "total_cost_usd": 1.0328874000000001,
+   "billed_tokens": {
+    "input": 54,
+    "cache_write": 49414,
+    "cache_read": 1131197,
+    "output": 20556
+   }
+  }
+ ]
+}
