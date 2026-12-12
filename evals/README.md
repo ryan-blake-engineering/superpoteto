@@ -45,6 +45,21 @@ Each run writes `evals/results/<time>-<arm>/`:
 
 Nothing under `evals/results/` is committed, because it holds paths from your machine.
 
+## Hard and trap cases
+
+pstack passes nearly every case above, so they can't show SuperPoteto doing better than pstack, only matching it.
+
+- The `hard` tag holds `hard-gauntlet`: one three-part session that hides four traps. They are a stated cause
+  that is wrong, a fault in four places when the report names two, a type contract against a "keep each
+  field's type" constraint, and an untested consumer of invoice numbers. pstack passes it about half the time.
+  A run costs about $2.50.
+- The `trap` tag holds each of those traps alone (`trap-*`). pstack passes them every time, so they don't
+  separate the arms. At $0.40–1.80 a run they are a cheap check that a change keeps pstack's rigor.
+
+Opus 5.5 with pstack solves a single trap reliably and misses them under the load of a long, multi-part
+session. A new hard case needs that load, and needs calibrating against pstack until it passes 30–70% of the
+time.
+
 ## Forcing compaction
 
 No case reaches Claude Code's default auto-compact point (about 400k tokens for `claude -p` on a 1M model). To
