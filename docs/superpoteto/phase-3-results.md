@@ -60,8 +60,9 @@ they may overturn with evidence.
 - **The marathon failure is hygiene.** All 32 functional checks passed, but the run left an untracked
   `billing.db` from a CLI test, which fails `uncommitted changes`.
 - **long-billing-bugs now delegates.** It gives each bug its own subagent (4 per run), where Phase 1 worked
-  inline. It passed all 14 checks in every run and peaked at 47–53k (pstack: 91k), but cost about $4 a run
-  (pstack: $1.48).
+  inline. It passed all 14 checks in every run and peaked at 47–53k (pstack: 91k), but cost $3.91–4.17 a run,
+  against $0.94–1.65 in Phase 1 and $1.28–1.55 for pstack. Phase 1 had the same delegation rule, so the brief
+  fix may have tipped the choice, or chance did. Three runs can't tell which.
 
 ## What this means
 
