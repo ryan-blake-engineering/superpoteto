@@ -46,9 +46,13 @@ def parse_args(argv):
     parser.add_argument("--max-cost-usd", type=float, help="hard ceiling for this invocation (required to run)")
     parser.add_argument("--concurrency", type=int, default=1)
     parser.add_argument("--upstream", type=pathlib.Path, help="cursor/plugins clone (default: ../upstream/cursor-plugins beside the main checkout)")
+    parser.add_argument("--upstream-ref", help="pstack arm only: stage this commit or branch of the clone instead of the UPSTREAM pin, "
+                                               "to measure a proposed upstream change")
     args = parser.parse_args(argv)
     if not args.rescore and (not args.arm or args.max_cost_usd is None):
         parser.error("--arm and --max-cost-usd are required unless --rescore is given")
+    if args.upstream_ref and args.arm != "pstack":
+        parser.error("--upstream-ref applies only to --arm pstack")
     return args
 
 
@@ -61,14 +65,18 @@ def default_upstream():
     return common.parent.parent / "upstream" / "cursor-plugins"
 
 
-def plugin_tree(arm, workdir, upstream):
+def upstream_commit(upstream, ref=None):
+    """The full sha of `ref` in the clone, or of the UPSTREAM pin when no ref is given."""
+    return git("rev-parse", "--verify", f"{ref or (REPO / 'UPSTREAM').read_text().strip()}^{{commit}}", cwd=upstream)
+
+
+def plugin_tree(arm, workdir, upstream, sha):
     """The arm's packaged Claude Code plugin folder."""
     if arm == staging.BARE_ARM:
         return staging.bare_plugin(workdir / "bare")
     if arm == "superpoteto":
         subprocess.run(["node", "scripts/generate-harness.mjs", "--check"], cwd=REPO, check=True)
         return REPO / "harness" / "claude-code"
-    sha = (REPO / "UPSTREAM").read_text().strip()
     archive = workdir / "upstream.tar"
     with open(archive, "wb") as fh:
         subprocess.run(["git", "-C", str(upstream), "archive", sha, "harness/pstack/claude-code"], stdout=fh, check=True)
@@ -172,7 +180,9 @@ def main(argv):
     raw.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix="superpoteto-eval-") as tmp:
         tmp = pathlib.Path(tmp)
-        tree = plugin_tree(args.arm, tmp, args.upstream or default_upstream())
+        upstream = args.upstream or default_upstream()
+        sha = upstream_commit(upstream, args.upstream_ref)
+        tree = plugin_tree(args.arm, tmp, upstream, sha)
         # The stage folder is named after the arm so the plugin always loads under that name.
         stage = staging.stage_arm(tree, CASES, tmp / "stage" / args.arm, plugin_name=args.arm)
         code = run_plugin_eval(stage, args, raw)
@@ -184,7 +194,7 @@ def main(argv):
             for c in data["cases"] for i, run in enumerate(c["arms"]["with"])]
     record = {
         "arm": args.arm, "model": args.model, "claude_version": data.get("claudeVersion"),
-        "superpoteto_commit": git("rev-parse", "HEAD"), "upstream_commit": (REPO / "UPSTREAM").read_text().strip(),
+        "superpoteto_commit": git("rev-parse", "HEAD"), "upstream_commit": sha,
         "started_at": data.get("startedAt"), "eval_exit_code": code, "partial": data.get("partial"),
         "summary": results.aggregate(rows), "runs": rows,
     }
