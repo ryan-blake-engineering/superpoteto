@@ -13,29 +13,45 @@ SuperPoteto targets Claude Code. The repository still carries pstack's Cursor ma
 
 ## Results so far
 
-Phase 1, against pstack 0.15.51, on 15 tasks with 3 runs each (Claude Code 2.1.345, `claude-opus-5-5`):
+Measured against pstack 0.15.51 with Claude Code 2.1.345 and `claude-opus-5-5`:
 
-| Tasks | pstack | SuperPoteto | Peak context |
-| --- | --- | --- | --- |
-| 10 short tasks | 30/30 pass | 30/30 pass | −5% typical |
-| 2 long tasks | 6/6 pass | 5/6 pass | −20% and −14% |
-| 2 resumed tasks | 6/6 pass | 6/6 pass | −13% and −11% |
-| Marathon, 3 tasks in one session | 3/3 pass, 157k | 3/3 pass, 55k | −65%, at 3× the cost |
+| Tasks | pstack | SuperPoteto |
+| --- | --- | --- |
+| Hard gauntlet: one three-part session with four hidden traps, 12 runs | 6/12 pass, $2.51 | 12/12 pass, $2.44 |
+| 10 short tasks, 3 runs each | 30/30 pass, $0.36 a run | 30/30 pass, $0.30 a run |
+| Trap, long and held-out guards | all pass | all pass |
 
-- **Across all 15 tasks**, the median change in peak context is −6%. An A/A test with identical skills moved it −1%.
-- **Only the marathon** clears run-to-run noise. It also costs about 3× as much per run ($10.76 against $3.61), because each part goes to its own subagent.
-- **The one failure** missed a bug that the unchanged skills also missed in Phase 0, so it reflects the task's difficulty.
+- **More rigor on the hard case.** pstack's misses were all one trap: a bug report names two places, and the
+  same fault lives in two more. SuperPoteto sweeps for every place that computes the same thing before it
+  fixes a reported bug (p = 0.007).
+- **Cheaper everyday tasks.** Small changes are made in the main chat instead of a subagent, so short tasks
+  cost 17% less than pstack's.
+- **The rigor gain rests on one case so far.** Two held-out cases in new domains didn't trip pstack, so they
+  can't confirm it generalises. SuperPoteto matched pstack on both.
 
-Full tables, method and caveats: [Phase 0 baseline](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-0-baseline.md) and [Phase 1 results](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-1-results.md).
+Full tables, method and caveats: [hard cases](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/hard-cases-results.md),
+[held-out cases](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/held-out-results.md), [Phase 2](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-2-results.md), and
+the earlier [Phase 0](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-0-baseline.md), [Phase 1](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-1-results.md)
+and [Phase 3](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-3-results.md) reports.
 
 ## What's different from pstack
 
-- **A context budget.** `poteto-mode` searches with `rg -n` and reads only the lines it needs. It sends long command output to a file and reads the tail, and it reviews diffs by `--stat` first.
-- **One subagent per independent part.** The main chat keeps the plan and the constraints that cross parts. It reviews each part's commit and runs the final check.
-- **Delegated reading.** Reading more than about 3 files or 300 lines goes to a read-only subagent, which reports at most 40 lines with `file:line` pointers.
-- **Foreground subagents.** Subagents run with `run_in_background: false`, and the agent never ends its turn while one is still running. In a headless run (`claude -p`, CI), a background subagent still running 10 minutes after the final turn is stopped and its work is dropped.
+- **A pattern sweep before every bug fix.** The report names where someone noticed the fault, not every place
+  it lives, so `poteto-mode` finds every other place that computes or decides the same thing and fixes or
+  clears each one.
+- **Small changes stay in the main chat.** Only changes larger than a few edits go to a subagent.
+- **A context budget.** `poteto-mode` searches with `rg -n` and reads only the lines it needs. It sends long
+  command output to a file and reads the tail, and it reviews diffs by `--stat` first.
+- **Briefs quote constraints.** A subagent's brief quotes the user's constraints word for word. The main
+  chat's own reading of the code goes under `Notes (unverified)`, which the subagent may overturn.
+- **Delegated reading.** Reading more than about 3 files or 300 lines goes to a read-only subagent, which
+  reports at most 40 lines with `file:line` pointers.
+- **Foreground subagents.** Subagents run with `run_in_background: false`, and the agent never ends its turn
+  while one is still running. In a headless run (`claude -p`, CI), a background subagent still running 10
+  minutes after the final turn is stopped and its work is dropped.
 - **Capped worker reports.** A worker opens with PASS, ISSUES or BLOCKED, then reports at most 40 lines.
-- **Built for Claude Code.** Each skill carries a short Cursor-to-Claude Code name map, so sessions don't read the full adapter doc. Model-selection detail lives in `models.md` and is read only when needed.
+- **Built for Claude Code.** Cursor-only triggers are gone from `poteto-mode`, and each skill carries a short
+  Cursor-to-Claude Code name map, so sessions don't read the full adapter doc.
 
 ## Install
 
