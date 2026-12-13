@@ -137,6 +137,19 @@ def _billed(usage):
     }
 
 
+def models(rows):
+    """Model calls per model that answered, main thread and subagents, each streamed call counted once.
+
+    A gateway with failover can answer with another model than the one asked for, so this is what ran.
+    """
+    calls = defaultdict(set)
+    for row in rows:
+        message = row.get("message") or {}
+        if row.get("type") == "assistant" and message.get("model"):
+            calls[message["model"]].add(message.get("id"))
+    return {model: len(ids) for model, ids in sorted(calls.items())}
+
+
 def summarize(rows):
     """All figures for one run, as a plain dict."""
     result = _final_result(rows)
@@ -152,4 +165,5 @@ def summarize(rows):
         "num_turns": result.get("num_turns"),
         "total_cost_usd": result.get("total_cost_usd"),
         "billed_tokens": _billed(result.get("usage")),
+        "models": models(rows),
     }

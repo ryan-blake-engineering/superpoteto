@@ -83,6 +83,44 @@ The `compaction` tag holds `marathon-chat-constraints`. It is `marathon-billing`
 out of `TASKS.md` and into the prompt, so after a compaction the only copy is whatever the summary kept. The
 hidden check is the same, so a constraint lost in compaction shows up as a failed `constraint` line.
 
+## Gateways such as Claude Burst
+
+A gateway between Claude Code and Anthropic changes what a run measures. [Claude Burst](https://github.com/andrewbakercloudscale/claude-burst)
+sits in that path. Its pauseless compaction shortens what is sent past a threshold (300k by default, off until
+enabled), and its failover can answer with another model when a limit runs out.
+
+Burst installs in one of two modes. Transparent mode redirects `api.anthropic.com` machine-wide through
+`/etc/hosts`, so eval sandboxes go through it too. Base-url mode sets `ANTHROPIC_BASE_URL` to `127.0.0.1:7777` in
+`~/.claude/settings.json`, so only processes that read that file do; whether an eval sandbox does is not yet
+checked. To find out, run one small case and look for its requests in `~/.config/claude-burst/metrics.jsonl`.
+
+- Before each run, the runner asks Burst's local API (`127.0.0.1:7788`) whether it is running and at what
+  threshold it compacts, reads which mode it was installed in, and notes any `ANTHROPIC_BASE_URL` in the
+  runner's own environment. It prints a warning for each, and records them under `gateway` in `results.json`.
+- `--require-direct` refuses to start when either is in the path. Use it for any run compared against a
+  baseline taken without one.
+- Each run records `models`: calls per model that answered, subagents included. After a run, the runner lists
+  any model other than `--model`. A subagent may pick its own model; a failover shows up here too.
+
+## Real sessions
+
+`evals/sessions.py` reads Claude Code's own transcripts (`~/.claude/projects`) and reports each session's
+main-thread calls, peak context, Claude Code compactions, cost (API-equivalent, from Claude Code's running
+total) and two gateway signals:
+
+- `drops`: falls in context of at least 50k tokens, to under half, with no compaction boundary. Claude Code's
+  transcript records what was sent, so this is a gateway swapping in a summary. Across 408 sessions without a
+  gateway there were none.
+- `mismatch`: calls answered by another model than Claude Code requested.
+
+```sh
+python3 evals/sessions.py --since 2026-12-14
+python3 evals/sessions.py --since 2026-11-15 --until 2026-12-13 --plugin pstack --json /tmp/pstack-sessions.json
+```
+
+Sessions are labelled by the poteto-mode command that started them (`superpoteto`, `pstack`, or `none`), and
+ones with fewer than 20 calls are skipped. The output names your projects: keep it out of the repository.
+
 ## Baselines and comparisons
 
 ```sh

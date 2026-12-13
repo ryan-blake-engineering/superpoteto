@@ -176,3 +176,23 @@ class AbandonedSubagentsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def model_row(msg_id, model, *, parent=None):
+    row = assistant(msg_id, 1000, parent=parent)
+    row["message"]["model"] = model
+    return row
+
+
+class ModelsTest(unittest.TestCase):
+    def test_counts_each_call_once_per_model_main_and_subagent(self):
+        rows = [model_row("m1", "claude-opus-5-5"), model_row("m1", "claude-opus-5-5"),
+                model_row("m2", "claude-opus-5-5"), model_row("s1", "claude-sonnet-5-5", parent="t1")]
+        self.assertEqual(metrics.models(rows), {"claude-opus-5-5": 2, "claude-sonnet-5-5": 1})
+
+    def test_rows_without_a_model_are_ignored(self):
+        self.assertEqual(metrics.models([assistant("m1", 1000)]), {})
+
+    def test_summarize_reports_models(self):
+        self.assertEqual(metrics.summarize([model_row("m1", "claude-opus-5-5"), RESULT])["models"], {"claude-opus-5-5": 1})
+
