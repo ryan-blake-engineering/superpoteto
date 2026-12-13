@@ -86,12 +86,17 @@ hidden check is the same, so a constraint lost in compaction shows up as a faile
 ## Gateways such as Claude Burst
 
 A gateway between Claude Code and Anthropic changes what a run measures. [Claude Burst](https://github.com/andrewbakercloudscale/claude-burst)
-intercepts every request on the machine. Its pauseless compaction shortens what is sent past a threshold (300k
-by default, off until enabled), and its failover can answer with another model when a limit runs out.
+sits in that path. Its pauseless compaction shortens what is sent past a threshold (300k by default, off until
+enabled), and its failover can answer with another model when a limit runs out.
+
+Burst installs in one of two modes. Transparent mode redirects `api.anthropic.com` machine-wide through
+`/etc/hosts`, so eval sandboxes go through it too. Base-url mode sets `ANTHROPIC_BASE_URL` to `127.0.0.1:7777` in
+`~/.claude/settings.json`, so only processes that read that file do; whether an eval sandbox does is not yet
+checked. To find out, run one small case and look for its requests in `~/.config/claude-burst/metrics.jsonl`.
 
 - Before each run, the runner asks Burst's local API (`127.0.0.1:7788`) whether it is running and at what
-  threshold it compacts, and notes any `ANTHROPIC_BASE_URL`. It prints a warning for each, and records them under
-  `gateway` in `results.json`.
+  threshold it compacts, reads which mode it was installed in, and notes any `ANTHROPIC_BASE_URL` in the
+  runner's own environment. It prints a warning for each, and records them under `gateway` in `results.json`.
 - `--require-direct` refuses to start when either is in the path. Use it for any run compared against a
   baseline taken without one.
 - Each run records `models`: calls per model that answered, subagents included. After a run, the runner lists

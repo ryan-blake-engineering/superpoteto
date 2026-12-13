@@ -41,6 +41,39 @@ class BurstStateTest(unittest.TestCase):
                          {"running": True, "compaction_threshold": None, "compaction_source": None})
 
 
+class BurstModeTest(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = pathlib.Path(self.tmp.name)
+        self.hosts = self.dir / "hosts"
+        self.settings = self.dir / "settings.json"
+        self.hosts.write_text("127.0.0.1 localhost\n")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def mode(self):
+        return gateway.burst_mode(hosts=self.hosts, settings=self.settings)
+
+    def test_transparent_mode_is_the_hosts_block(self):
+        self.hosts.write_text("127.0.0.1 localhost\n# BEGIN claude-burst hosts\n127.0.0.1 api.anthropic.com\n# END claude-burst hosts\n")
+        self.assertEqual(self.mode(), "transparent")
+
+    def test_base_url_mode_is_claude_codes_settings_pointing_at_the_gateway(self):
+        self.settings.write_text(json.dumps({"env": {"ANTHROPIC_BASE_URL": "http://127.0.0.1:7777"}}))
+        self.assertEqual(self.mode(), "base-url")
+
+    def test_a_base_url_elsewhere_is_not_burst(self):
+        self.settings.write_text(json.dumps({"env": {"ANTHROPIC_BASE_URL": "https://gw.example.com"}}))
+        self.assertIsNone(self.mode())
+
+    def test_missing_or_broken_files_mean_no_mode(self):
+        self.hosts.unlink()
+        self.settings.write_text("{not json")
+        self.assertIsNone(self.mode())
+
+
 class BaseUrlTest(unittest.TestCase):
     def test_unset(self):
         self.assertIsNone(gateway.base_url_host({}))
@@ -58,6 +91,12 @@ class WarningsTest(unittest.TestCase):
         found = gateway.warnings({"burst": {"running": True, "compaction_threshold": 300000}, "base_url": None})
         self.assertEqual(len(found), 2)
         self.assertIn("300,000", found[1])
+
+    def test_the_mode_says_whether_eval_sandboxes_are_in_the_path(self):
+        transparent = gateway.warnings({"burst": {"running": True, "mode": "transparent", "compaction_threshold": 0}, "base_url": None})
+        base_url = gateway.warnings({"burst": {"running": True, "mode": "base-url", "compaction_threshold": 0}, "base_url": None})
+        self.assertIn("eval sandboxes included", transparent[0])
+        self.assertIn("may bypass", base_url[0])
 
     def test_burst_compaction_off_still_flags_failover(self):
         found = gateway.warnings({"burst": {"running": True, "compaction_threshold": 0}, "base_url": None})
