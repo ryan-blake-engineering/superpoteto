@@ -60,6 +60,11 @@ Opus 5.5 with pstack solves a single trap reliably and misses them under the loa
 session. A new hard case needs that load, and needs calibrating against pstack until it passes 30–70% of the
 time.
 
+The `held-out` tag holds two three-part sessions SuperPoteto was never tuned on, in new domains:
+`heldout-warehouse` (a fault in six places when the report names two, plus decoys that must not change) and
+`heldout-clinic` (early constraints broken as a side effect through shared code). Both arms passed every run,
+so they are guards, not hard cases. A run costs about $3–4. See `docs/superpoteto/held-out-results.md`.
+
 ## Forcing compaction
 
 No case reaches Claude Code's default auto-compact point (about 400k tokens for `claude -p` on a 1M model). To
