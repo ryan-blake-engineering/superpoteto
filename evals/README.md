@@ -55,6 +55,11 @@ pstack passes nearly every case above, so they can't show SuperPoteto doing bett
   A run costs about $2.50.
 - The `trap` tag holds each of those traps alone (`trap-*`). pstack passes them every time, so they don't
   separate the arms. At $0.40–1.80 a run they are a cheap check that a change keeps pstack's rigor.
+- `trap-audit-coverage` is an audit rather than a code change: list every
+  prod service that accepts a shared token audience and how far its role check reaches. Its traps are a code
+  search capped at 100 results a page, prod config on a branch the search doesn't index, npr-only services,
+  mentions that aren't acceptance, and role checks that only reading the code and prod config gets right. Both
+  arms passed 3/3 at about $1 a run. See `docs/superpoteto/audit-case-results.md`.
 
 Opus 5.5 with pstack solves a single trap reliably and misses them under the load of a long, multi-part
 session. A new hard case needs that load, and needs calibrating against pstack until it passes 30–70% of the
