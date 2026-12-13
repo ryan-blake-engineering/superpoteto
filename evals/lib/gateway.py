@@ -6,7 +6,8 @@ what an eval measures, so the runner records Burst's state and warns when it is 
 
 Burst installs in one of two modes. Transparent mode redirects api.anthropic.com machine-wide through /etc/hosts, so
 every request goes through it. Base-url mode sets ANTHROPIC_BASE_URL in ~/.claude/settings.json, so only processes
-that read that file do; an eval sandbox may not.
+that read that file do. Eval sandboxes do: checked on 2026-12-13 with Claude Code 2.1.345, with and without the variable
+in the runner's own environment.
 """
 import json
 import os
@@ -80,8 +81,7 @@ def state(folder):
 
 MODE_NOTES = {
     "transparent": "in transparent mode every request goes through it, eval sandboxes included.",
-    "base-url": "in base-url mode only processes that read ~/.claude/settings.json go through it; "
-                "eval sandboxes may bypass it.",
+    "base-url": "in base-url mode Claude Code sessions go through it, eval sandboxes included.",
 }
 
 
