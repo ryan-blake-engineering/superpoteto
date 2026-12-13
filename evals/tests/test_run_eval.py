@@ -78,5 +78,25 @@ class CompactionSettingsTest(unittest.TestCase):
         self.assertEqual(run_eval.compaction_settings(parse("--compact-pct", "40")), {"window": None, "pct": 40})
 
 
+class GatewayTest(unittest.TestCase):
+    DIRECT = {"burst": {"running": False}, "base_url": None}
+    BURST = {"burst": {"running": True, "compaction_threshold": 0}, "base_url": None}
+
+    def test_require_direct_is_off_by_default(self):
+        self.assertFalse(parse().require_direct)
+        self.assertTrue(parse("--require-direct").require_direct)
+
+    def test_a_direct_path_never_stops_a_run(self):
+        self.assertIsNone(run_eval.gateway_refusal(self.DIRECT, require_direct=True))
+
+    def test_a_gateway_stops_a_run_only_when_direct_is_required(self):
+        self.assertIsNone(run_eval.gateway_refusal(self.BURST, require_direct=False))
+        self.assertIn("Claude Burst", run_eval.gateway_refusal(self.BURST, require_direct=True))
+
+    def test_other_models_lists_only_unexpected_ones(self):
+        rows = [{"models": {"claude-opus-5-5": 9}}, {"models": {"claude-opus-5-5": 3, "gpt-x": 2}}, {}]
+        self.assertEqual(run_eval.other_models(rows, "claude-opus-5-5"), {"gpt-x": 2})
+
+
 if __name__ == "__main__":
     unittest.main()

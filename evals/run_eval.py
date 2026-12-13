@@ -21,6 +21,7 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "lib"))
 
+import gateway  # noqa: E402
 import metrics  # noqa: E402
 import results  # noqa: E402
 import staging  # noqa: E402
@@ -36,6 +37,8 @@ CHECK_TAIL_LINES = 40
 MIN_COMPACT_WINDOW = 100_000
 COMPACT_WINDOW_ENV = "CLAUDE_CODE_AUTO_COMPACT_WINDOW"
 COMPACT_PCT_ENV = "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"
+# `--keep-temp` runs each agent in /private/tmp/e-XXXXXX; a gateway's per-folder settings are looked up for it.
+EVAL_TEMP = pathlib.Path("/private/tmp")
 
 
 def parse_args(argv):
@@ -56,6 +59,8 @@ def parse_args(argv):
                         help=f"auto-compact window in tokens, at least {MIN_COMPACT_WINDOW:,} (default: Claude Code's)")
     parser.add_argument("--compact-pct", type=int, metavar="PCT",
                         help="compact at this percentage of the window, 1 to 100 (default: Claude Code's)")
+    parser.add_argument("--require-direct", action="store_true",
+                        help="refuse to run when a gateway such as Claude Burst or ANTHROPIC_BASE_URL is in the path")
     args = parser.parse_args(argv)
     if args.compact_window is not None and args.compact_window < MIN_COMPACT_WINDOW:
         parser.error(f"--compact-window must be at least {MIN_COMPACT_WINDOW}; Claude Code raises smaller values")
@@ -109,6 +114,27 @@ def compaction_env(args):
     if args.compact_pct is not None:
         env[COMPACT_PCT_ENV] = str(args.compact_pct)
     return env
+
+
+def gateway_refusal(state, require_direct):
+    """Why the run must not start, or None. A gateway only stops a run when a direct path was required."""
+    found = gateway.warnings(state)
+    if not (require_direct and found):
+        return None
+    return "--require-direct, but:\n  " + "\n  ".join(found)
+
+
+def other_models(rows, expected):
+    """Calls per model, across runs, for every model that answered other than `expected`.
+
+    Subagents may legitimately pick their own model; a gateway's failover shows up here too.
+    """
+    counts = {}
+    for row in rows:
+        for model, calls in (row.get("models") or {}).items():
+            if model != expected:
+                counts[model] = counts.get(model, 0) + calls
+    return counts
 
 
 def sandbox_env(stage, extra):
@@ -200,6 +226,12 @@ def main(argv):
     args = parse_args(argv)
     if args.rescore:
         return rescore(args.rescore.resolve())
+    path = gateway.state(EVAL_TEMP)
+    refusal = gateway_refusal(path, args.require_direct)
+    if refusal:
+        sys.exit(refusal)
+    for line in gateway.warnings(path):
+        print(f"warning: {line}", file=sys.stderr)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     out = HERE / "results" / f"{stamp}-{args.arm}"
     raw = out / "raw"
@@ -221,11 +253,14 @@ def main(argv):
     record = {
         "arm": args.arm, "model": args.model, "claude_version": data.get("claudeVersion"),
         "superpoteto_commit": git("rev-parse", "HEAD"), "upstream_commit": sha,
-        "compaction": compaction_settings(args), "started_at": data.get("startedAt"), "eval_exit_code": code, "partial": data.get("partial"),
+        "compaction": compaction_settings(args), "gateway": path, "started_at": data.get("startedAt"), "eval_exit_code": code, "partial": data.get("partial"),
         "summary": results.aggregate(rows), "runs": rows,
     }
     (out / "results.json").write_text(json.dumps(record, indent=1) + "\n")
     print_summary(record["summary"])
+    unexpected = other_models(rows, args.model)
+    if unexpected:
+        print(f"\nmodels other than {args.model} answered: " + ", ".join(f"{m} ({n} calls)" for m, n in unexpected.items()))
     print(f"\nresults: {out / 'results.json'}")
 
 
