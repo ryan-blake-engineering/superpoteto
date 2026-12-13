@@ -91,8 +91,10 @@ enabled), and its failover can answer with another model when a limit runs out.
 
 Burst installs in one of two modes. Transparent mode redirects `api.anthropic.com` machine-wide through
 `/etc/hosts`, so eval sandboxes go through it too. Base-url mode sets `ANTHROPIC_BASE_URL` to `127.0.0.1:7777` in
-`~/.claude/settings.json`, so only processes that read that file do; whether an eval sandbox does is not yet
-checked. To find out, run one small case and look for its requests in `~/.config/claude-burst/metrics.jsonl`.
+`~/.claude/settings.json`. Eval sandboxes read it too, even though each has its own config folder: on 2026-12-13
+(Claude Code 2.1.345) a `bugfix-pagination` run's requests appeared in `~/.config/claude-burst/metrics.jsonl`, with
+`ANTHROPIC_BASE_URL` in the runner's environment and without it. In either mode, use `burst-off` or
+`--require-direct` for a run that is compared against a baseline taken without Burst.
 
 - Before each run, the runner asks Burst's local API (`127.0.0.1:7788`) whether it is running and at what
   threshold it compacts, reads which mode it was installed in, and notes any `ANTHROPIC_BASE_URL` in the

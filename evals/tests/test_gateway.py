@@ -96,7 +96,7 @@ class WarningsTest(unittest.TestCase):
         transparent = gateway.warnings({"burst": {"running": True, "mode": "transparent", "compaction_threshold": 0}, "base_url": None})
         base_url = gateway.warnings({"burst": {"running": True, "mode": "base-url", "compaction_threshold": 0}, "base_url": None})
         self.assertIn("eval sandboxes included", transparent[0])
-        self.assertIn("may bypass", base_url[0])
+        self.assertIn("eval sandboxes included", base_url[0])
 
     def test_burst_compaction_off_still_flags_failover(self):
         found = gateway.warnings({"burst": {"running": True, "compaction_threshold": 0}, "base_url": None})
