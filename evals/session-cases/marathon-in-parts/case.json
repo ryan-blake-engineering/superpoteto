@@ -1,0 +1,4 @@
+{
+  "scaffold_from": "marathon-chat-constraints",
+  "timeout_seconds": 3600
+}

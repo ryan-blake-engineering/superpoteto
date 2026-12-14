@@ -100,3 +100,22 @@ class GatewayTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CompanionTest(unittest.TestCase):
+    INFO = {"name": "context-mode", "version": "2.2.20", "tools": ["mcp__plugin_superpoteto_context-mode__*"]}
+
+    def test_no_companion_adds_no_flags(self):
+        self.assertEqual(run_eval.companion_flags(None), [])
+
+    def test_a_companion_starts_its_real_servers_and_grants_their_tools(self):
+        self.assertEqual(run_eval.companion_flags(self.INFO),
+                         ["--mocks", "off", "--allow-tools", "mcp__plugin_superpoteto_context-mode__*"])
+
+    def test_the_run_label_names_the_companion(self):
+        self.assertEqual(run_eval.run_label("superpoteto", None), "superpoteto")
+        self.assertEqual(run_eval.run_label("superpoteto", self.INFO), "superpoteto+context-mode")
+
+    def test_the_companion_path_is_parsed(self):
+        args = run_eval.parse_args(["--arm", "superpoteto", "--max-cost-usd", "1", "--companion", "/x/cm"])
+        self.assertEqual(args.companion, pathlib.Path("/x/cm"))

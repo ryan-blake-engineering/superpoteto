@@ -109,6 +109,58 @@ Burst installs in one of two modes. Transparent mode redirects `api.anthropic.co
 - Each run records `models`: calls per model that answered, subagents included. After a run, the runner lists
   any model other than `--model`. A subagent may pick its own model; a failover shows up here too.
 
+## Companion plugins such as context-mode
+
+`--companion PLUGIN_DIR` loads a second plugin beside the arm, to measure a plugin someone might install with
+it. `claude plugin eval` loads one plugin per run, so the companion is copied into the staged arm under
+`companions/<name>`. Its hooks and MCP servers join the arm's manifest, with `${CLAUDE_PLUGIN_ROOT}` paths moved
+under that folder. Its references to its own tool names are renamed to the arm's prefix
+(`mcp__plugin_<arm>_<server>__`). The run turns mocks off and allows those tools. Results go to
+`<stamp>-<arm>+<name>`, and `results.json` records the companion's name, version and tools under `companion`.
+
+- The companion's skills don't load.
+- An arm that already declares hooks or MCP servers is refused, since merging them isn't supported.
+- Its hooks and MCP servers share the sandbox's HOME, so state kept there is one store.
+
+```sh
+python3 evals/run_eval.py --arm superpoteto --companion ../upstream/context-mode/plugins/claude-code --tag short --runs 3 --max-cost-usd 15
+```
+
+The [context-mode results](../docs/superpoteto/context-mode-results.md) used this.
+
+## Session cases through Claude Burst
+
+Burst summarises older messages in the background and swaps the summary in only at a prompt the user types. A
+`claude plugin eval` run sends one prompt, so Burst can never compact it. `run_session_eval.py` runs a
+**session case** instead. That is a folder under `session-cases/` with `case.json` (`scaffold_from` names the
+`cases/` case whose `scaffold.sh` and hidden `check.sh` it reuses, plus `timeout_seconds`) and `prompts/*.md`,
+sent in file-name order into one session: `claude -p`, then `claude -p --resume`.
+
+```sh
+python3 evals/run_session_eval.py --arm superpoteto --case marathon-in-parts --runs 4 --concurrency 3 --max-cost-usd 45
+python3 evals/run_session_eval.py --arm superpoteto --companion ../upstream/context-mode/plugins/claude-code \
+  --case marathon-in-parts --runs 4 --concurrency 3 --max-cost-usd 45
+```
+
+- **Burst must be running.** Each run scaffolds into `~/.cache/superpoteto-evals/sessions/<stamp>/<label>-r<n>`.
+  Burst treats sessions under a temp folder as having no repository. Through Burst's admin API, the runner sets
+  that folder's Compact at to `--burst-compact-at` (default 100k) and removes the override when the run ends. Your
+  other sessions keep their own thresholds.
+- **Between prompts** the runner waits, up to `--summary-wait-seconds`, while Burst is still writing a summary
+  for the session, as a person pausing would.
+- **Your own config stays out, but not by sandbox.** Runs use `~/.claude` because Burst finds a session's
+  repository from its transcript there, so transcripts land in `~/.claude/projects`. Settings load only from the
+  project (`--setting-sources project`), so your hooks, RTK included, don't run. Your MCP servers and Claude Code's
+  Artifacts server are denied by name. claude.ai connectors, CLAUDE.md files and auto memory are switched off
+  by environment variables. Tools are allowed by name; permission checks are not bypassed.
+- **A companion loads as itself**, with a second `--plugin-dir`, under its own name, the way an install does.
+  Its MCP tools are allowed, and `CONTEXT_MODE_DATA_DIR` keeps context-mode's index beside the workspace.
+- **Recorded per run** in `results/<stamp>-session-<label>/results.json`: the hidden check, each prompt's
+  reported cost, turns, wall time and any wait, Burst's compaction events from its log, what Burst metered for
+  the session (its own summary calls included), and peak context, calls and tool output from the transcript.
+  A resumed session reports its running cost, so the session's cost is its last prompt's figure.
+- `--max-cost-usd` stops new runs once reached; runs already going finish.
+
 ## Real sessions
 
 `evals/sessions.py` reads Claude Code's own transcripts (`~/.claude/projects`) and reports each session's
