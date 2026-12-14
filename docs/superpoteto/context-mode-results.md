@@ -11,9 +11,11 @@ on 17 of 20 cases. It works as designed, but on these tasks it mostly duplicates
 budget.
 
 Pins: context-mode 2.2.20 (`f9dbfa14`, checksums verified), SuperPoteto at `2c3fa2c` skill text, Claude Code
-2.1.345, `claude-opus-5-5`. The control runs are the 13 December SuperPoteto runs at the same skill text. Claude
-Burst was in base-url mode for the control and switched off for this arm. Neither arm's runs reached Burst's
-300k compaction threshold, so it did not change what they measured.
+2.1.345, `claude-opus-5-5`. The control runs are the 13 December SuperPoteto runs at the same skill text, a day
+before the context-mode arm. Their Burst state was not recorded (`gateway` is null in their results), and Burst
+was switched off for the context-mode arm. No run in either arm reached Burst's 300k compaction threshold. In
+any case, Burst swaps its summary in only at a prompt the user types, and these runs send just one, so Burst
+could not have compacted them. The multi-prompt sessions below test that pairing.
 
 ## Results
 
@@ -38,6 +40,37 @@ Burst was in base-url mode for the control and switched off for this arm. Neithe
   no run in either arm compacted.
 - **It paid off once.** On held-out-clinic, the heaviest task (184k peak context), it cut peak context 10% and
   cost 8%.
+
+## Through Claude Burst, across several prompts
+
+Burst compacts by summarising older messages in the background and swapping the summary in at the next prompt
+the user types. A one-prompt eval never reaches that point. `evals/run_session_eval.py` sends a case as several
+prompts into one Claude Code session, through Burst, with Burst set to compact each run's workspace at 100k. The
+case, `marathon-in-parts`, is the billing marathon split into its three parts. The six constraints are stated
+only in the first prompt, so after Burst's summary goes in they survive only if the summary kept them. Four
+runs per arm, both arms on 14 December, at the same skill text and in parallel:
+
+| | SuperPoteto alone | With context-mode |
+| --- | --- | --- |
+| Hidden checks passed (24 per run) | 4/4 runs, all 24 | 4/4 runs, all 24 |
+| Median cost per session | $5.22 | $6.05 (+16%) |
+| Total cost, 4 sessions | $25.62 | $23.95 |
+| Median time per session | 13.2 min | 14.9 min (+13%) |
+| Median main-thread calls | 64.5 | 101 (+57%) |
+| Median tool output | 195k chars | 171k chars (−12%) |
+| Median peak context | 177k | 188k |
+| Context just after Burst's summary went in | 83–101k | 94–107k |
+
+- **Burst compacted every run**, once each, at the third prompt. With context-mode it also wrote a second
+  summary in two runs; that summary had not been swapped in when the session ended. Burst's own summary calls
+  cost $0.11–0.24 a session.
+- **Every constraint held in both arms**, including half-even rounding and unchanged JSON fields, which the
+  third part tests after the summary went in.
+- **Same picture as the one-prompt evals.** context-mode cut tool output by about a tenth, but the agent made
+  more calls, so it cost more and took longer. The totals are close only because one SuperPoteto run used two
+  subagents and cost $10.47; without it, SuperPoteto's highest was $5.23.
+- **Cost is Claude Code's.** A resumed session reports its running total, so each session's cost is its last
+  prompt's figure. Without subagents it matched Burst's own metering to within 3%.
 
 ## It works as designed
 
@@ -88,4 +121,7 @@ python3 evals/run_eval.py --arm superpoteto --companion "$CM" --case 'trap-*' --
 python3 evals/run_eval.py --arm superpoteto --companion "$CM" --case 'long-*' --runs 3 --concurrency 3 --max-cost-usd 40
 python3 evals/run_eval.py --arm superpoteto --companion "$CM" --case 'heldout-*' --runs 3 --concurrency 3 --max-cost-usd 40
 python3 evals/run_eval.py --arm superpoteto --companion "$CM" --case hard-gauntlet --runs 12 --concurrency 3 --max-cost-usd 45
+# Through Claude Burst, several prompts per session (Burst must be running):
+python3 evals/run_session_eval.py --arm superpoteto --case marathon-in-parts --runs 4 --concurrency 3 --max-cost-usd 45
+python3 evals/run_session_eval.py --arm superpoteto --companion "$CM" --case marathon-in-parts --runs 4 --concurrency 3 --max-cost-usd 45
 ```
