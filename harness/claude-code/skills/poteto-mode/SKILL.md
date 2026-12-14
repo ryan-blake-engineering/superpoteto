@@ -38,7 +38,7 @@ The Principles section grounds every trigger. In your reply, name each principle
 
 The main chat keeps the goal, the plan, decisions, and short summaries. Raw material stays out of it.
 
-- **Locate, then read the lines.** Find code with `rg -n`, then read only the range you need. Never dump files in bulk: no `cat` of several files, a glob, or a folder.
+- **Locate, then read the lines.** Find code with `rg -n`, then read only the range you need, with a line range on your read tool or `sed -n '120,180p'`. Read a whole file only when it's under about 200 lines (`wc -l` first) or you need every line of it. Never `cat`, `head` or `tail` a source file to look at it, and never dump several files, a glob, or a folder.
 - **Briefs quote constraints.** A subagent's brief holds the goal, its part, every constraint that applies, and what to commit. Quote the user's constraints word for word, or point at the file that holds them. Never fold your own reading of the code into a constraint. Put what you noticed under `Notes (unverified)`, which the subagent may overturn with evidence.
 - **Delegate understanding.** A question that spans more than about three files or 300 lines goes to a `readonly: true` subagent on the `swarm workers` model. Ask for at most 40 lines back: the answer, `file:line` pointers, and the facts an edit needs.
 - **Long output goes to a file.** `cmd > /tmp/<name>.log 2>&1; echo "exit $?"; tail -n 30 /tmp/<name>.log`, then `rg -n` the log. A test run shows its summary and failing lines only. Diffs by `git diff --stat` first.
