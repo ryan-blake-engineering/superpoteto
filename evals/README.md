@@ -109,6 +109,25 @@ Burst installs in one of two modes. Transparent mode redirects `api.anthropic.co
 - Each run records `models`: calls per model that answered, subagents included. After a run, the runner lists
   any model other than `--model`. A subagent may pick its own model; a failover shows up here too.
 
+## Companion plugins such as context-mode
+
+`--companion PLUGIN_DIR` loads a second plugin beside the arm, to measure a plugin someone might install with
+it. `claude plugin eval` loads one plugin per run, so the companion is copied into the staged arm under
+`companions/<name>`. Its hooks and MCP servers join the arm's manifest, with `${CLAUDE_PLUGIN_ROOT}` paths moved
+under that folder. Its references to its own tool names are renamed to the arm's prefix
+(`mcp__plugin_<arm>_<server>__`). The run turns mocks off and allows those tools. Results go to
+`<stamp>-<arm>+<name>`, and `results.json` records the companion's name, version and tools under `companion`.
+
+- The companion's skills don't load.
+- An arm that already declares hooks or MCP servers is refused, since merging them isn't supported.
+- Its hooks and MCP servers share the sandbox's HOME, so state kept there is one store.
+
+```sh
+python3 evals/run_eval.py --arm superpoteto --companion ../upstream/context-mode/plugins/claude-code --tag short --runs 3 --max-cost-usd 15
+```
+
+The [context-mode results](../docs/superpoteto/context-mode-results.md) used this.
+
 ## Real sessions
 
 `evals/sessions.py` reads Claude Code's own transcripts (`~/.claude/projects`) and reports each session's
