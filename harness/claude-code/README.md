@@ -32,7 +32,9 @@ Measured against pstack 0.15.51 with Claude Code 2.1.345 and `claude-opus-5-5`:
 Full tables, method and caveats: [hard cases](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/hard-cases-results.md),
 [held-out cases](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/held-out-results.md), [Phase 2](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-2-results.md), and
 the earlier [Phase 0](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-0-baseline.md), [Phase 1](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-1-results.md)
-and [Phase 3](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-3-results.md) reports.
+and [Phase 3](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-3-results.md) reports. The
+[context-mode trial](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/context-mode-results.md) found that plugin not worth adding beside
+SuperPoteto: 66/69 against 69/69, at 6% more cost.
 
 ## What's different from pstack
 
