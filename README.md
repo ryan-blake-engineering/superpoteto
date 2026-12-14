@@ -36,6 +36,11 @@ and [Phase 3](./docs/superpoteto/phase-3-results.md) reports. The
 [context-mode trial](./docs/superpoteto/context-mode-results.md) found that plugin not worth adding beside
 SuperPoteto: 66/69 against 69/69, at 6% more cost.
 
+On smaller models the gap is wider on trap cases. On Sonnet 5.5 SuperPoteto passed the hard gauntlet 6 of 12
+times and pstack 0 of 12. On the open model GLM-5.3-Flash it passed 27 of 30 trap-case runs and pstack 19 of
+30. Long and held-out cases were level on Sonnet
+([smaller-model results](./docs/superpoteto/smaller-model-results.md)).
+
 ## What's different from pstack
 
 - **A pattern sweep before every bug fix.** The report names where someone noticed the fault, not every place
