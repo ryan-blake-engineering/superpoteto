@@ -21,6 +21,7 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "lib"))
 
+import companion  # noqa: E402
 import gateway  # noqa: E402
 import metrics  # noqa: E402
 import results  # noqa: E402
@@ -59,6 +60,9 @@ def parse_args(argv):
                         help=f"auto-compact window in tokens, at least {MIN_COMPACT_WINDOW:,} (default: Claude Code's)")
     parser.add_argument("--compact-pct", type=int, metavar="PCT",
                         help="compact at this percentage of the window, 1 to 100 (default: Claude Code's)")
+    parser.add_argument("--companion", type=pathlib.Path, metavar="PLUGIN_DIR",
+                        help="also load this Claude Code plugin (for example context-mode) inside the arm's plugin, "
+                             "with its real MCP servers started")
     parser.add_argument("--require-direct", action="store_true",
                         help="refuse to run when a gateway such as Claude Burst or ANTHROPIC_BASE_URL is in the path")
     args = parser.parse_args(argv)
@@ -147,11 +151,22 @@ def sandbox_env(stage, extra):
     return {**os.environ, **extra, "PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}"}
 
 
-def run_plugin_eval(stage, args, raw):
+def companion_flags(info):
+    """`claude plugin eval` flags a companion needs: its real MCP servers, and its tools granted."""
+    if info is None:
+        return []
+    return ["--mocks", "off", "--allow-tools", *info["tools"]]
+
+
+def run_label(arm, info):
+    return arm if info is None else f"{arm}+{info['name']}"
+
+
+def run_plugin_eval(stage, args, raw, info=None):
     cmd = ["claude", "plugin", "eval", ".", "--case", args.case, "--ablation", "none",
            "--allow-tools", *GRANTED_TOOLS, "--scaffold", "--keep-temp", "--trust-plugin", "--no-publish",
            "--threshold", "0", "--model", args.model, "--max-cost-usd", str(args.max_cost_usd),
-           "--concurrency", str(args.concurrency), "--output-dir", str(raw)]
+           "--concurrency", str(args.concurrency), "--output-dir", str(raw), *companion_flags(info)]
     if args.runs:
         cmd += ["--runs", str(args.runs)]
     if args.tag:
@@ -233,7 +248,8 @@ def main(argv):
     for line in gateway.warnings(path):
         print(f"warning: {line}", file=sys.stderr)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-    out = HERE / "results" / f"{stamp}-{args.arm}"
+    name = companion.plugin_name(args.companion) if args.companion else None
+    out = HERE / "results" / f"{stamp}-{run_label(args.arm, name and {'name': name})}"
     raw = out / "raw"
     raw.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix="superpoteto-eval-") as tmp:
@@ -243,7 +259,8 @@ def main(argv):
         tree = plugin_tree(args.arm, tmp, upstream, sha)
         # The stage folder is named after the arm so the plugin always loads under that name.
         stage = staging.stage_arm(tree, CASES, tmp / "stage" / args.arm, plugin_name=args.arm)
-        code = run_plugin_eval(stage, args, raw)
+        info = companion.add_companion(stage, args.companion.resolve(), host=args.arm) if args.companion else None
+        code = run_plugin_eval(stage, args, raw, info)
     aggregate_path = raw / "aggregate-result.json"
     if not aggregate_path.exists():
         sys.exit(f"claude plugin eval exited {code} without results; see {raw / 'stderr.txt'}")
@@ -253,7 +270,7 @@ def main(argv):
     record = {
         "arm": args.arm, "model": args.model, "claude_version": data.get("claudeVersion"),
         "superpoteto_commit": git("rev-parse", "HEAD"), "upstream_commit": sha,
-        "compaction": compaction_settings(args), "gateway": path, "started_at": data.get("startedAt"), "eval_exit_code": code, "partial": data.get("partial"),
+        "compaction": compaction_settings(args), "companion": info, "gateway": path, "started_at": data.get("startedAt"), "eval_exit_code": code, "partial": data.get("partial"),
         "summary": results.aggregate(rows), "runs": rows,
     }
     (out / "results.json").write_text(json.dumps(record, indent=1) + "\n")
