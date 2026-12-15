@@ -223,6 +223,13 @@ subagent calls are excluded.
   sub-checks that failed. Long and resume cases print one line per part and per decision, so partial work
   and forgotten decisions show up here.
 
+The `blind` tag holds three mid-sized cases written by agents that were told not to read the skills:
+`blind-sibling-loyalty` (a fault reported in one place that lives in four), `blind-contract-fleet` (a drifted
+field type against a "keep each field's type" constraint) and `blind-consumer-parcels` (an untested reader of
+a changed reference format). They are small enough for Sonnet or an open model, at about $0.20 a run on
+Sonnet. The first two separate the arms on Sonnet 5.5 and the first on GLM-5.3-Flash. The third is a guard.
+See `docs/superpoteto/small-model-rules-results.md`.
+
 ## Pass or fail
 
 Each case's graders only catch obvious failures. Whether a run passed is decided by `cases/<case>/check.sh`:

@@ -41,11 +41,21 @@ times and pstack 0 of 12. On the open model GLM-5.3-Flash it passed 27 of 30 tra
 30. Long and held-out cases were level on Sonnet
 ([smaller-model results](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/smaller-model-results.md)).
 
+Two rules added after those results took the Sonnet 5.5 gauntlet to 12 of 12. On two new cases written without
+sight of the rules, SuperPoteto passed 22 of 24 runs on Sonnet and pstack 6 of 24
+([rules and blind cases](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/small-model-rules-results.md)).
+
 ## What's different from pstack
 
 - **A pattern sweep before every bug fix.** The report names where someone noticed the fault, not every place
   it lives, so `poteto-mode` finds every other place that computes or decides the same thing and fixes or
   clears each one.
+- **A reader sweep before changing a value's shape.** When a change alters an identifier's format, a field's
+  type or a file layout, `poteto-mode` finds every place that reads it, including scripts and code without
+  tests.
+- **Constraint conflicts are settled from the repo.** When a constraint seems to forbid the root-cause fix,
+  `poteto-mode` checks the docs, the write path and the changelog, restores the documented behaviour and
+  reports it, rather than handing the decision back.
 - **Small changes stay in the main chat.** Only changes larger than a few edits go to a subagent.
 - **A context budget.** `poteto-mode` searches with `rg -n` and reads only the lines it needs. It sends long
   command output to a file and reads the tail, and it reviews diffs by `--stat` first.
