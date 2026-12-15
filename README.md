@@ -45,6 +45,10 @@ Two rules added after those results took the Sonnet 5.5 gauntlet to 12 of 12. On
 sight of the rules, SuperPoteto passed 22 of 24 runs on Sonnet and pstack 6 of 24
 ([rules and blind cases](./docs/superpoteto/small-model-rules-results.md)).
 
+Handing a second sweep to a fresh subagent took GLM-5.3-Flash on the hard gauntlet from 2 of 12 to 8 of 12, where
+pstack and no plugin passed 0 of 6 each. On the five trap cases it passed 30 of 30 and pstack 19 of 30
+([second sweep and reader case](./docs/superpoteto/delegated-sweep-results.md)).
+
 ## What's different from pstack
 
 - **A pattern sweep before every bug fix.** The report names where someone noticed the fault, not every place
@@ -56,6 +60,10 @@ sight of the rules, SuperPoteto passed 22 of 24 runs on Sonnet and pstack 6 of 2
 - **Constraint conflicts are settled from the repo.** When a constraint seems to forbid the root-cause fix,
   `poteto-mode` checks the docs, the write path and the changelog, restores the documented behaviour and
   reports it, rather than handing the decision back.
+- **A fix named in a report is treated as a guess.** The symptom is the requirement. If the named fix would
+  block behaviour the contract permits, `poteto-mode` fixes the root cause and says why.
+- **A second sweep by a fresh agent.** In a session that holds more than one task, a read-only subagent gets
+  the fault or the changed value, without the main agent's list of sites, and reports every place it finds.
 - **Small changes stay in the main chat.** Only changes larger than a few edits go to a subagent.
 - **A context budget.** `poteto-mode` searches with `rg -n` and reads only the lines it needs. It sends long
   command output to a file and reads the tail, and it reviews diffs by `--stat` first.

@@ -223,12 +223,16 @@ subagent calls are excluded.
   sub-checks that failed. Long and resume cases print one line per part and per decision, so partial work
   and forgotten decisions show up here.
 
-The `blind` tag holds three mid-sized cases written by agents that were told not to read the skills:
+The `blind` tag holds mid-sized cases written by agents that were told not to read the skills:
 `blind-sibling-loyalty` (a fault reported in one place that lives in four), `blind-contract-fleet` (a drifted
 field type against a "keep each field's type" constraint) and `blind-consumer-parcels` (an untested reader of
 a changed reference format). They are small enough for Sonnet or an open model, at about $0.20 a run on
 Sonnet. The first two separate the arms on Sonnet 5.5 and the first on GLM-5.3-Flash. The third is a guard.
 See `docs/superpoteto/small-model-rules-results.md`.
+
+`blind-readers-brewery` is a harder reader case: a batch code changes shape and five places read the old one
+and fail without an error. It separates the arms on GLM-5.3-Flash and not on Sonnet 5.5. See
+`docs/superpoteto/delegated-sweep-results.md`.
 
 ## Pass or fail
 
