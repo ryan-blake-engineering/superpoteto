@@ -46,7 +46,7 @@ sight of the rules, SuperPoteto passed 22 of 24 runs on Sonnet and pstack 6 of 2
 ([rules and blind cases](./docs/superpoteto/small-model-rules-results.md)).
 
 Handing a second sweep to a fresh subagent took GLM-5.3-Flash on the hard gauntlet from 2 of 12 to 8 of 12, where
-pstack and no plugin passed 0 of 6 each
+pstack and no plugin passed 0 of 6 each. On the five trap cases it passed 30 of 30 and pstack 19 of 30
 ([second sweep and reader case](./docs/superpoteto/delegated-sweep-results.md)).
 
 ## What's different from pstack

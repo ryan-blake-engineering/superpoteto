@@ -8,7 +8,7 @@ case written without sight of the rules.
 
 **Result.** On GLM-5.3-Flash the hard gauntlet went from 2 of 12 to 8 of 12, where pstack and no plugin scored
 0 of 6 each. The change that did it hands a second sweep to a fresh subagent. Rewording the sweep rules alone
-did nothing (3 of 12). On Sonnet 5.5 the gauntlet stayed at 12 of 12, and the second sweep raised its median
+did nothing (3 of 12). The five trap cases went from 27 of 30 to 30 of 30, where pstack passed 19 of 30. On Sonnet 5.5 the gauntlet stayed at 12 of 12, and the second sweep raised its median
 cost from $0.81 to $1.12 a run.
 
 ## Why GLM-5.3-Flash missed the siblings
@@ -77,24 +77,28 @@ An open model served through a gateway that speaks the Anthropic API.
 
 | No plugin | pstack | SuperPoteto before the reader rule | SuperPoteto with it |
 |---|---|---|---|
-| 0 of 6 | 3 of 6 | 0 of 6 | 7 of 12 |
+| 0 of 6 | 3 of 6 | 0 of 6 | 13 of 18 |
 
-- The reader rule takes SuperPoteto from 0 of 6 to 7 of 12 (p = 0.038). This is its first test on a case it
+- The reader rule takes SuperPoteto from 0 of 6 to 13 of 18 (p = 0.003). This is its first test on a case it
   was not written from.
-- It does not beat pstack here: 7 of 12 against 3 of 6.
-- The larger model decides this case. SuperPoteto passed 6 of 6 runs in which a GLM-5.3 subagent took part and
-  1 of 6 in which GLM-5.3-Flash worked alone. pstack used a GLM-5.3 subagent in 5 of 6 runs.
-- The 12 SuperPoteto runs are 6 with the reader rule as written on 14 December and 6 with it reworded (3 and 4
-  passes).
+- The gap to pstack is not reliable: 13 of 18 against 3 of 6 gives p = 0.36. The final rules alone passed
+  6 of 6.
+- The larger model decides this case. SuperPoteto passed 11 of 11 runs in which a GLM-5.3 subagent took part
+  and 2 of 7 in which GLM-5.3-Flash worked alone. pstack used a GLM-5.3 subagent in 5 of 6 runs.
+- The 18 SuperPoteto runs are 6 with the reader rule as written on 14 December, 6 with it reworded and 6 on
+  the final rules (3, 4 and 6 passes).
 
 ### Other cases
 
 | Case | Rules of 14 December | Reworded rules | With the second sweep |
 |---|---|---|---|
-| Five trap cases | 27 of 30 | 26 of 30 | not finished |
-| `blind-sibling-loyalty` | 5 of 6 | 6 of 6 | not run |
+| Five trap cases | 27 of 30 | 26 of 30 | 30 of 30 |
+| `blind-sibling-loyalty` | 5 of 6 | 6 of 6 | 6 of 6 |
 | `blind-contract-fleet` | 6 of 6 | 6 of 6 | 6 of 6 |
 | `blind-consumer-parcels` | 6 of 6 | not run | 6 of 6 |
+
+On the trap cases pstack and no plugin passed 19 of 30 each. 30 of 30 against 19 of 30 gives p < 0.001. Against
+the 27 of 30 of the earlier rules the difference is not reliable (p = 0.24).
 
 ## Sonnet 5.5
 
@@ -116,13 +120,13 @@ An open model served through a gateway that speaks the Anthropic API.
 
 ## Caveats
 
-- The gateway key reached its usage limit before the GLM-5.3-Flash regression runs on the final rules
-  finished. The trap cases, the loyalty case and the brewery case have no counted runs on the rule set with
-  the second sweep. That rule applies only to sessions that hold more than one task, and those cases hold one.
+- The gateway key reached its usage limit during the GLM-5.3-Flash regression runs on the final rules. The 40
+  runs it cut off are left out, and the trap cases, the loyalty case and the brewery case were run again in
+  full.
 - The second sweep was tested on top of the reworded rules, not alone. The reworded rules show no gain by
   themselves on GLM-5.3-Flash.
-- The second sweep was written from the gauntlet and its gain is measured on the gauntlet. No other case holds
-  more than one task, so it has no independent test.
+- The second sweep was written from the gauntlet and its largest gain is measured there. The rule is scoped
+  to sessions with more than one task, and no other case holds more than one, so it has no independent test.
 - The second sweep costs time and money on every multi-task session, on any model. On Sonnet that is 38% more
   per gauntlet run for no gain in passes. On GLM-5.3-Flash a run takes about 2.3 minutes longer, level with
   pstack.
