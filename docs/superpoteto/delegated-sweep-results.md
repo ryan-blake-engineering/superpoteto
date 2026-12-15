@@ -8,8 +8,9 @@ case written without sight of the rules.
 
 **Result.** On GLM-5.3-Flash the hard gauntlet went from 2 of 12 to 8 of 12, where pstack and no plugin scored
 0 of 6 each. The change that did it hands a second sweep to a fresh subagent. Rewording the sweep rules alone
-did nothing (3 of 12). The five trap cases went from 27 of 30 to 30 of 30, where pstack passed 19 of 30. On Sonnet 5.5 the gauntlet stayed at 12 of 12, and the second sweep raised its median
-cost from $0.81 to $1.12 a run.
+did nothing (3 of 12). The five trap cases went from 27 of 30 to 30 of 30, where pstack passed 19 of 30. On
+Sonnet 5.5 the gauntlet stayed at 12 of 12, and the second sweep raised its median cost from $0.81 to $1.12 a
+run.
 
 ## Why GLM-5.3-Flash missed the siblings
 
