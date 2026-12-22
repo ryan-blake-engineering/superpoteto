@@ -6,52 +6,54 @@ pstack's rigor at a fraction of the context, proven by evals.
 
 SuperPoteto is a fork of [pstack](https://github.com/cursor/plugins/tree/main/pstack), the engineering skills by [poteto](https://x.com/poteto). It keeps pstack's playbooks, skills and principles, and changes how `poteto-mode` spends context so long sessions stay small. Every change is measured against upstream pstack with the [evals](https://github.com/ryan-blake-engineering/superpoteto/blob/main/evals/README.md) in this repository, and a change stays only if the evals show it helps.
 
+## Results on Sonnet
+
+Measured against pstack 0.15.51 in Claude Code. The hard gauntlet is one three-part session with four hidden
+traps. Costs are median list prices per run.
+
+**Sonnet 5.6: the same work for less**
+
+| Case | pstack | SuperPoteto | Difference |
+| --- | --- | --- | --- |
+| Hard gauntlet, 12 runs | 11/12 pass, $2.36, 7.2 min | 12/12 pass, $1.43, 5.5 min | 40% cheaper, 24% faster |
+| Reader case, 6 runs | 6/6 pass, $1.52, 4.6 min | 6/6 pass, $0.56, 2.0 min | 64% cheaper, 56% faster |
+
+**Sonnet 5.5: more bugs fixed fully**
+
+| Case | pstack | SuperPoteto |
+| --- | --- | --- |
+| Hard gauntlet, 12 runs | 0/12 pass | 12/12 pass |
+| Wrong field type, 12 runs | 3/12 pass | 12/12 pass |
+| Same fault in four places, 12 runs | 3/12 pass | 10/12 pass |
+| Five single-trap cases, 3 runs each | 13/15 pass | 15/15 pass |
+
+- **The gain depends on the model.** Sonnet 5.6 passes these cases with either plugin, so the gain there is cost
+  and time. On Sonnet 5.5 the gain is passes, and a gauntlet run cost more than pstack's ($1.12 against $0.74).
+- **Plain Sonnet 5.6 is close.** With no plugin it passed the gauntlet 5 of 6 times at $0.83 a run.
+- **Long and held-out cases were level** on Sonnet 5.5.
+- **The Sonnet 5.5 runs are from 14 and 15 December,** before the second sweep moved to the session's own model.
+
+On the open model GLM-5.3-Flash, SuperPoteto passed the hard gauntlet 8 of 12 times and pstack 0 of 6. On the
+five trap cases it passed 30 of 30 and pstack 19 of 30.
+
+Full tables, method and caveats:
+
+- Sonnet and GLM: [Sonnet 5.6](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/session-model-sweep-results.md),
+  [second sweep](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/delegated-sweep-results.md),
+  [rules and blind cases](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/small-model-rules-results.md),
+  [first smaller-model round](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/smaller-model-results.md).
+- Opus 5.5: [hard cases](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/hard-cases-results.md),
+  [held-out cases](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/held-out-results.md),
+  [context-mode trial](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/context-mode-results.md), and the
+  [Phase 0](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-0-baseline.md), [Phase 1](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-1-results.md),
+  [Phase 2](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-2-results.md) and [Phase 3](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-3-results.md) reports.
+
+## Scope
+
 > [!NOTE]
 > SuperPoteto is an independent project. It is not affiliated with, endorsed by or supported by poteto, Cursor or the pstack maintainers. Report SuperPoteto problems in [this repository's issues](https://github.com/ryan-blake-engineering/superpoteto/issues), not upstream.
 
 SuperPoteto targets Claude Code. The repository still carries pstack's Cursor manifest, but the evals don't cover Cursor.
-
-## Results so far
-
-Measured against pstack 0.15.51 with Claude Code 2.1.345 and `claude-opus-5-5`:
-
-| Tasks | pstack | SuperPoteto |
-| --- | --- | --- |
-| Hard gauntlet: one three-part session with four hidden traps, 12 runs | 6/12 pass, $2.51 | 12/12 pass, $2.44 |
-| 10 short tasks, 3 runs each | 30/30 pass, $0.36 a run | 30/30 pass, $0.30 a run |
-| Trap, long and held-out guards | all pass | all pass |
-
-- **More rigor on the hard case.** pstack's misses were all one trap: a bug report names two places, and the
-  same fault lives in two more. SuperPoteto sweeps for every place that computes the same thing before it
-  fixes a reported bug (p = 0.007).
-- **Cheaper everyday tasks.** Small changes are made in the main chat instead of a subagent, so short tasks
-  cost 17% less than pstack's.
-- **The rigor gain rests on one case so far.** Two held-out cases in new domains didn't trip pstack, so they
-  can't confirm it generalises. SuperPoteto matched pstack on both.
-
-Full tables, method and caveats: [hard cases](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/hard-cases-results.md),
-[held-out cases](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/held-out-results.md), [Phase 2](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-2-results.md), and
-the earlier [Phase 0](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-0-baseline.md), [Phase 1](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-1-results.md)
-and [Phase 3](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/phase-3-results.md) reports. The
-[context-mode trial](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/context-mode-results.md) found that plugin not worth adding beside
-SuperPoteto: 66/69 against 69/69, at 6% more cost.
-
-On smaller models the gap is wider on trap cases. On Sonnet 5.5 SuperPoteto passed the hard gauntlet 6 of 12
-times and pstack 0 of 12. On the open model GLM-5.3-Flash it passed 27 of 30 trap-case runs and pstack 19 of
-30. Long and held-out cases were level on Sonnet
-([smaller-model results](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/smaller-model-results.md)).
-
-Two rules added after those results took the Sonnet 5.5 gauntlet to 12 of 12. On two new cases written without
-sight of the rules, SuperPoteto passed 22 of 24 runs on Sonnet and pstack 6 of 24
-([rules and blind cases](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/small-model-rules-results.md)).
-
-Handing a second sweep to a fresh subagent took GLM-5.3-Flash on the hard gauntlet from 2 of 12 to 8 of 12, where
-pstack and no plugin passed 0 of 6 each. On the five trap cases it passed 30 of 30 and pstack 19 of 30
-([second sweep and reader case](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/delegated-sweep-results.md)).
-
-On Sonnet 5.6 both pass the hard gauntlet, SuperPoteto 12 of 12 times and pstack 11 of 12. SuperPoteto costs 40%
-less a run ($1.43 against $2.36), and 64% less on a smaller case
-([second sweep on the session's model](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/session-model-sweep-results.md)).
 
 ## What's different from pstack
 
