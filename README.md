@@ -33,6 +33,9 @@ traps. Costs are median list prices per run.
 - **Long and held-out cases were level** on Sonnet 5.5.
 - **The Sonnet 5.5 runs are from 14 and 15 December,** before the second sweep moved to the session's own model.
 
+On Opus 5.5, SuperPoteto passed the hard gauntlet 12 of 12 times and pstack 6 of 12, at about the same cost
+($2.44 against $2.51 a run).
+
 On the open model GLM-5.3-Flash, SuperPoteto passed the hard gauntlet 8 of 12 times and pstack 0 of 6. On the
 five trap cases it passed 30 of 30 and pstack 19 of 30.
 
