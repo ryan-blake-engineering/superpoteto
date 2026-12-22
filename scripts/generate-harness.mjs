@@ -13,6 +13,8 @@ const TREE = "claude-code";
 const ADAPTER = "docs/harness/claude-code.md";
 const GUIDE = "docs/guide";
 const MANIFESTS = ["plugin.json", ".claude-plugin/plugin.json"];
+// Claude Code fills in the variable when it loads an agent. `$$` is a literal `$` in a replacement string.
+const SKILL_PATH = "$${CLAUDE_PLUGIN_ROOT}/skills/poteto-mode/SKILL.md";
 const COMMAND = "node scripts/generate-harness.mjs";
 const GITHUB = "https://github.com/ryan-blake-engineering/superpoteto";
 const LINK = /\]\(([^)\s]+)\)/g;
@@ -131,6 +133,23 @@ function brief(plugin) {
   ].join("\n");
 }
 
+// Claude Code keeps an install on its cached copy until a manifest's `version` changes. With none, it follows the commit.
+function manifest() {
+  const { version, ...rest } = JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8"));
+  return { bytes: Buffer.from(`${JSON.stringify(rest, null, 2)}\n`), executable: false };
+}
+
+// Claude Code can't use a Cursor slug or a Cursor plugin path. An agent with such a slug silently runs on an older model.
+function claudeAgent(path, text) {
+  const mapped = text
+    .replace(/^model: claude-([a-z]+)-[\d-]+-([a-z]+)(?:-fast)?$/m, "model: $1\neffort: $2")
+    .replace(/^is_background: .*\n/m, "")
+    .replace(/Use the absolute path your parent gave you\. With no path, .*? has the highest `version`\./, `It is at \`${SKILL_PATH}\`.`);
+  const left = mapped.match(/^model: claude-.*$|\.cursor\S*/m);
+  if (left) throw new Error(`${path} still holds ${left[0]}, which Claude Code can't use. Update claudeAgent in ${COMMAND.split(" ")[1]}.`);
+  return mapped;
+}
+
 function render() {
   // Skills read the adapter, the guide, and the README at runtime, so Claude Code never fetches them.
   const copies = [
@@ -148,7 +167,10 @@ function render() {
     if (wrap) files.get(path).bytes = Buffer.from(text.replace(/^(# .*)\n+/m, `$1\n\n${line}\n\n`));
   }
   files.set("LICENSE", file(join(PSTACK, "LICENSE")));
-  for (const manifest of MANIFESTS) files.set(manifest, file(join(PSTACK, "plugin.json")));
+  for (const path of MANIFESTS) files.set(path, manifest());
+  for (const [path, entry] of files) {
+    if (path.startsWith("agents/")) entry.bytes = Buffer.from(claudeAgent(path, entry.bytes.toString("utf8")));
+  }
   for (const [path, entry] of files) {
     if (!path.endsWith(".md")) continue;
     const text = entry.bytes.toString("utf8").replace(LINK, (link, href) => {
