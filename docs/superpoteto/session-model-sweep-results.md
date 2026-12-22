@@ -31,6 +31,19 @@ Gauntlet differences, by a two-sided permutation test on the medians:
 On the brewery case SuperPoteto costs 64% less than pstack after the change (p = 0.015). That case holds one task,
 so the second sweep doesn't run and the change makes no difference to it.
 
+## GLM-5.3-Flash
+
+The second sweep is what lifted this model's pass rate, so the change was checked against `main` on the same
+evening, through a gateway. It made no difference to the pass count.
+
+| Hard gauntlet | Pass | Median time | Runs that called another model |
+|---|---|---|---|
+| SuperPoteto before | 8 of 12 | 14.1 min | 4 of 12 |
+| SuperPoteto after | 8 of 12 | 15.5 min | 2 of 12 |
+
+Two runs in each arm hit the 200-turn limit and count as fails. The earlier round also scored
+[8 of 12](./delegated-sweep-results.md). Costs are left out because the harness prices them as Anthropic models.
+
 ## Caveats
 
 - **No quality gain over pstack is shown on Sonnet 5.6.** On Sonnet 5.5 the gauntlet was 12 of 12 against 0 of
@@ -38,7 +51,8 @@ so the second sweep doesn't run and the change makes no difference to it.
 - **Plain Sonnet 5.6 is close.** With no plugin it passed the gauntlet 5 of 6 times at $0.83 a run. Its one miss
   was the same check pstack missed once.
 - The 12 "before" gauntlet runs are two batches of 6, one of them from before the `poteto-agent` model fix.
-- Two cases on one model. Opus sessions already ran this sweep on Opus.
+- Twelve runs a side on GLM-5.3-Flash would only show a large drop. A small one could be missed.
+- Two cases on Sonnet, one on GLM-5.3-Flash. Opus sessions already ran this sweep on Opus.
 
 ## Rerun
 
