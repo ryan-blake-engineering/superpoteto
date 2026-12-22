@@ -87,6 +87,13 @@ In Claude Code:
 /plugin install superpoteto@superpoteto
 ```
 
+Claude Code doesn't update third-party plugins by default. To get each change on `main`, turn on auto-update for `superpoteto` under `/plugin` → **Marketplaces**. To update by hand, run this in a shell and start a new session:
+
+```bash
+claude plugin marketplace update superpoteto
+claude plugin update superpoteto@superpoteto
+```
+
 Install SuperPoteto or pstack, not both. Both ship `poteto-mode` and `poteto-agent`, so with both installed an agent can load pstack's copy instead.
 
 Claude Code prefixes plugin commands, so `/poteto-mode` is `/superpoteto:poteto-mode`. The [Claude Code adapter](./docs/harness/claude-code.md) maps the other Cursor names that skills use. A step that needs a Cursor-only feature, such as Bugbot or Cursor Automations, is skipped with a one-line note.

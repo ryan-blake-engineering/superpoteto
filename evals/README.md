@@ -178,7 +178,7 @@ python3 evals/sessions.py --since 2026-11-15 --until 2026-12-13 --plugin pstack 
 ```
 
 Sessions are labelled by the poteto-mode command that started them (`superpoteto`, `pstack`, or `none`), and
-ones with fewer than 20 calls are skipped. The output names your projects: keep it out of the repository.
+ones with fewer than 20 calls are skipped, as are this repository's own eval runs. The output names your projects: keep it out of the repository.
 
 ## Baselines and comparisons
 

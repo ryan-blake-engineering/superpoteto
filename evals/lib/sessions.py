@@ -14,14 +14,17 @@ from collections import defaultdict
 from metrics import CONTEXT_FIELDS, parse_trace
 
 POTETO_COMMAND = re.compile(r"<command-name>/(?:(\w[\w-]*):)?poteto-mode</command-name>")
+# run_session_eval.py works under ~/.cache/superpoteto-evals. Claude Code names a project folder after its path.
+EVAL_PROJECT = "-cache-superpoteto-evals"
 # A drop this large between two calls, with no compaction boundary between them, was shortened outside Claude Code.
 SWAP_MIN_TOKENS = 50_000
 SWAP_MIN_FRACTION = 0.5
 
 
 def transcripts(root):
-    """Every session transcript under a Claude Code projects folder, oldest first, subagent files left out."""
-    return sorted(pathlib.Path(root).glob("*/*.jsonl"), key=lambda p: p.stat().st_mtime)
+    """Every real session transcript under a Claude Code projects folder, oldest first. Subagent files and eval runs are left out."""
+    paths = (p for p in pathlib.Path(root).glob("*/*.jsonl") if EVAL_PROJECT not in p.parent.name)
+    return sorted(paths, key=lambda p: p.stat().st_mtime)
 
 
 def load(path):

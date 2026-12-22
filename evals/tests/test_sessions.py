@@ -109,6 +109,15 @@ class FilesTest(unittest.TestCase):
             self.assertEqual([p.name for p in sessions.transcripts(root)], ["s1.jsonl"])
 
 
+    def test_eval_sandboxes_are_left_out(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for name in ("-Users-me-src-shop", "-Users-me--cache-superpoteto-evals-sessions-20261214-151707-pstack-r0"):
+                (root / name).mkdir()
+                (root / name / "s.jsonl").write_text("{}\n")
+            self.assertEqual([p.parent.name for p in sessions.transcripts(root)], ["-Users-me-src-shop"])
+
+
 class RollupTest(unittest.TestCase):
     def test_medians_per_plugin(self):
         rows = [{"plugin": "pstack", "peak_context": 500_000, "compactions": 3, "calls": 100, "cost_usd": 20.0},
