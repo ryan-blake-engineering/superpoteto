@@ -49,6 +49,10 @@ Handing a second sweep to a fresh subagent took GLM-5.3-Flash on the hard gauntl
 pstack and no plugin passed 0 of 6 each. On the five trap cases it passed 30 of 30 and pstack 19 of 30
 ([second sweep and reader case](./docs/superpoteto/delegated-sweep-results.md)).
 
+On Sonnet 5.6 both pass the hard gauntlet, SuperPoteto 12 of 12 times and pstack 11 of 12. SuperPoteto costs 40%
+less a run ($1.43 against $2.36), and 64% less on a smaller case
+([second sweep on the session's model](./docs/superpoteto/session-model-sweep-results.md)).
+
 ## What's different from pstack
 
 - **A pattern sweep before every bug fix.** The report names where someone noticed the fault, not every place
@@ -64,6 +68,7 @@ pstack and no plugin passed 0 of 6 each. On the five trap cases it passed 30 of 
   block behaviour the contract permits, `poteto-mode` fixes the root cause and says why.
 - **A second sweep by a fresh agent.** In a session that holds more than one task, a read-only subagent gets
   the fault or the changed value, without the main agent's list of sites, and reports every place it finds.
+  It runs on the session's own model.
 - **Small changes stay in the main chat.** Only changes larger than a few edits go to a subagent.
 - **A context budget.** `poteto-mode` searches with `rg -n` and reads only the lines it needs. It sends long
   command output to a file and reads the tail, and it reviews diffs by `--stat` first.
