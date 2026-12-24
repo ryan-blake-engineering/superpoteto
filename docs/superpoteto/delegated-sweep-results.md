@@ -128,6 +128,7 @@ the 27 of 30 of the earlier rules the difference is not reliable (p = 0.24).
   themselves on GLM-5.3-Flash.
 - The second sweep was written from the gauntlet and its largest gain is measured there. The rule is scoped
   to sessions with more than one task, and no other case holds more than one, so it has no independent test.
+  In a later three-ticket case on GLM-5.3-Flash it [missed the deciding fault](./glm-results.md) in 9 of 12 runs.
 - The second sweep costs time and money on every multi-task session, on any model. On Sonnet that is 38% more
   per gauntlet run for no gain in passes. On GLM-5.3-Flash a run takes about 2.3 minutes longer, level with
   pstack.
