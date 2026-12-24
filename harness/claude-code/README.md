@@ -36,9 +36,6 @@ traps. Costs are median list prices per run.
 On Opus 5.5, SuperPoteto passed the hard gauntlet 12 of 12 times and pstack 6 of 12, at about the same cost
 ($2.44 against $2.51 a run).
 
-We also tried the open model GLM-5.3-Flash, with [mixed results](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/glm-results.md). SuperPoteto
-led pstack on the hard gauntlet (8 of 12 against 0 of 6) and trailed it on a newer case (3 of 12 against 8 of 12).
-
 Full tables, method and caveats:
 
 - GLM: [GLM-5.3-Flash results](https://github.com/ryan-blake-engineering/superpoteto/blob/main/docs/superpoteto/glm-results.md).
